@@ -8,7 +8,7 @@ import 'package:around/features/saved/presentation/saved_screen.dart';
 import 'package:go_router/go_router.dart';
 
 final router = GoRouter(
-  initialLocation: "/auth/login",
+  initialLocation: "/",
   routes: [
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) {

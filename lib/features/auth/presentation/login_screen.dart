@@ -1,15 +1,21 @@
-import 'package:flutter/widgets.dart';
+import 'package:around/features/auth/data/auth_repository_provider.dart';
+import 'package:around/features/auth/data/login_mutation.dart';
+import 'package:around/features/saved/data/saved_screen_state_provider.dart';
+import 'package:flutter_riverpod/experimental/mutation.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class LoginScreen extends StatelessWidget {
-  LoginScreen({super.key});
-
+class LoginScreen extends ConsumerWidget {
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
 
+  LoginScreen({super.key});
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final loginState = ref.watch(loginMutation);
 
     return Scaffold(
       body: SafeArea(
@@ -82,6 +88,9 @@ class LoginScreen extends StatelessWidget {
                           ),
                         ],
                       ),
+
+                      if (loginState is MutationError)
+                        Text("Failed to sign in: ${loginState.error}"),
                     ],
                   ),
                 ),
@@ -123,14 +132,37 @@ class LoginScreen extends StatelessWidget {
                     height: 60,
                     child: FilledButton(
                       style: ButtonStyle(),
-                      onPressed: () {},
-                      child: Text(
-                        "Sign in",
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          fontSize: 16,
-                          color: theme.colorScheme.onPrimary,
+                      onPressed: loginState is MutationPending
+                          ? null
+                          : () {
+                              loginMutation.run(ref, (tx) async {
+                                final authRepo = tx.get(authRepositoryProvider);
+                                await authRepo.signIn(
+                                  emailController.text,
+                                  passwordController.text,
+                                );
+
+                                ref.invalidate(savedScreenStateProvider);
+
+                                if (context.mounted) {
+                                  context.pop();
+                                }
+                              });
+                            },
+                      child: switch (loginState) {
+                        MutationPending() => SizedBox(
+                          width: 32,
+                          height: 32,
+                          child: CircularProgressIndicator(),
                         ),
-                      ),
+                        _ => Text(
+                          "Sign in",
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            fontSize: 16,
+                            color: theme.colorScheme.onPrimary,
+                          ),
+                        ),
+                      },
                     ),
                   ),
                 ],

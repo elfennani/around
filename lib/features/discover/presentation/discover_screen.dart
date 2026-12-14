@@ -1,26 +1,43 @@
 import 'package:around/core/widgets/event_card.dart';
 import 'package:around/core/widgets/list_mode_toggle.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-class DiscoverScreen extends StatefulWidget {
+import '../../../shared/models/basic_event.dart';
+import '../data/discover_events_provider.dart';
+
+class DiscoverScreen extends ConsumerWidget {
   const DiscoverScreen({super.key});
 
-  @override
-  State<DiscoverScreen> createState() => _DiscoverScreenState();
-}
+  Widget buildContent(AsyncValue<List<BasicEvent>> data) {
+    if (data.hasError) {
+      print(data.error);
+      return Center(child: Text('Error loading events: ${data.error}'));
+    } else if (!data.hasValue) {
+      return Center(child: CircularProgressIndicator());
+    } else {
+      final events = data.value!;
 
-class _DiscoverScreenState extends State<DiscoverScreen> {
-  final _future = Supabase.instance.client.from('events').select("""
-      *,
-      event_images ( * ),
-      categories ( name )
-    """);
+      return ListView.separated(
+        separatorBuilder: (_, _) => SizedBox(height: 16),
+        itemCount: events.length,
+        padding: EdgeInsets.all(16),
+        itemBuilder: (context, index) {
+          return EventCard(
+            event: events[index],
+            onTap: () => context.push("/event/${events[index].id}"),
+          );
+        },
+      );
+    }
+  }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final events = ref.watch(discoverEventsProvider);
 
     return Scaffold(
       body: SafeArea(
@@ -160,36 +177,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
               ),
             ),
 
-            Expanded(
-              child: FutureBuilder(
-                future: _future,
-                builder: (context, snapshot) {
-                  if (snapshot.hasError) {
-                    print(snapshot.error);
-                    return Center(
-                      child: Text('Error loading events: ${snapshot.error}'),
-                    );
-                  } else if (!snapshot.hasData) {
-                    return Center(child: CircularProgressIndicator());
-                  }
-
-                  final events = snapshot.data!;
-
-                  return ListView.separated(
-                    separatorBuilder: (_, _) => SizedBox(height: 16),
-                    itemCount: events.length,
-                    padding: EdgeInsets.all(16),
-                    itemBuilder: (context, index) {
-                      return EventCard(
-                        event: events[index],
-                        onTap: () =>
-                            context.push("/event/${events[index]["id"]}"),
-                      );
-                    },
-                  );
-                },
-              ),
-            ),
+            Expanded(child: buildContent(events)),
           ],
         ),
       ),

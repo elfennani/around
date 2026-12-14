@@ -1,3 +1,4 @@
+import 'package:around/shared/models/basic_event.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,16 +7,13 @@ import '../extensions/String+DateDisplayFormat.dart';
 class EventCard extends StatelessWidget {
   const EventCard({super.key, required this.event, this.onTap});
 
-  final Map<String, dynamic> event;
+  final BasicEvent event;
   final Function()? onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-
-    final isFree = event["price"] == 0;
-    List<dynamic> images = event["event_images"];
-    images.sort((a, b) => (a["order"] as int) - (b["order"] as int));
+    final isFree = event.price == 0;
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
@@ -27,7 +25,7 @@ class EventCard extends StatelessWidget {
               width: .infinity,
               height: .infinity,
               fit: .cover,
-              imageUrl: images.firstOrNull?["image_url"],
+              imageUrl: event.thumbnail,
               placeholder: (context, url) =>
                   Center(child: CircularProgressIndicator()),
               errorWidget: (context, url, error) {
@@ -63,7 +61,7 @@ class EventCard extends StatelessWidget {
                         crossAxisAlignment: .start,
                         children: [
                           Text(
-                            event["title"],
+                            event.title,
                             style: theme.textTheme.titleSmall?.copyWith(
                               color: Colors.white,
                             ),
@@ -79,8 +77,7 @@ class EventCard extends StatelessWidget {
                                 color: Colors.white,
                               ),
                               Text(
-                                (event["starts_at"] as String)
-                                    .toDisplayFormat(),
+                                event.startsAt.toDisplayFormat(),
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: Colors.white,
                                 ),
@@ -90,7 +87,7 @@ class EventCard extends StatelessWidget {
                         ],
                       ),
                       Text(
-                        isFree ? "Free" : "${event["price"]} DH",
+                        isFree ? "Free" : "${event.price} DH",
                         style: theme.textTheme.titleLarge?.copyWith(
                           color: theme.colorScheme.onPrimary,
                           fontWeight: .bold,
@@ -125,7 +122,7 @@ class EventCard extends StatelessWidget {
                     vertical: 2,
                   ),
                   child: Text(
-                    event["categories"]["name"],
+                    event.category,
                     style: theme.textTheme.labelSmall,
                   ),
                 ),

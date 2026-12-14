@@ -1,0 +1,28 @@
+class Venue {
+  final int id;
+  final String name;
+  final String address;
+  final String city;
+  final (double, double) coordinates;
+  final String? image;
+
+  const Venue({
+    required this.id,
+    required this.city,
+    required this.name,
+    required this.address,
+    required this.coordinates,
+    this.image,
+  });
+
+  factory Venue.fromJson(Map<String, dynamic> json) {
+    return Venue(
+      id: json["id"],
+      city: json["cities"]["name"],
+      name: json["name"],
+      address: json["address"],
+      coordinates: (json["latitude"], json["longitude"]),
+      image: json["image_url"]
+    );
+  }
+}

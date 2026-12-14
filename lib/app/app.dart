@@ -9,7 +9,8 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp.router(
       title: 'Around',
-      theme: theme,
+      theme: lightTheme,
+      darkTheme: darkTheme,
       routerConfig: router,
     );
   }

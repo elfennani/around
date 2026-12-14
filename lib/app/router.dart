@@ -1,4 +1,5 @@
 import 'package:around/core/widgets/main_scaffold.dart';
+import 'package:around/features/auth/presentation/login_screen.dart';
 import 'package:around/features/discover/presentation/discover_screen.dart';
 import 'package:around/features/events/presentation/create_event_screen.dart';
 import 'package:around/features/events/presentation/event_details_screen.dart';
@@ -7,7 +8,7 @@ import 'package:around/features/saved/presentation/saved_screen.dart';
 import 'package:go_router/go_router.dart';
 
 final router = GoRouter(
-  initialLocation: "/",
+  initialLocation: "/auth/login",
   routes: [
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) {
@@ -43,5 +44,6 @@ final router = GoRouter(
       builder: (context, state) =>
           EventDetailsScreen(id: state.pathParameters["id"]!),
     ),
+    GoRoute(path: "/auth/login", builder: (_, _) => LoginScreen()),
   ],
 );

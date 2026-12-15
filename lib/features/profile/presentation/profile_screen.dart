@@ -1,6 +1,4 @@
 import 'dart:math';
-
-import 'package:around/core/widgets/icon_button.dart';
 import 'package:around/features/profile/application/proflle_state.dart';
 import 'package:around/features/profile/data/log_out_mutation.dart';
 import 'package:around/features/profile/data/profile_provider.dart';
@@ -9,7 +7,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:image_picker/image_picker.dart';
 
 import '../../../core/widgets/logged_out_screen.dart';
 

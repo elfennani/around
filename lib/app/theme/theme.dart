@@ -53,9 +53,9 @@ final textTheme = TextTheme(
   bodyLarge: GoogleFonts.inter(),
   bodyMedium: GoogleFonts.inter(),
   bodySmall: GoogleFonts.inter(),
-  labelLarge: GoogleFonts.inter(),
-  labelMedium: GoogleFonts.inter(),
-  labelSmall: GoogleFonts.inter(),
+  labelLarge: GoogleFonts.inter(fontWeight: .w500),
+  labelMedium: GoogleFonts.inter(fontWeight: .w500),
+  labelSmall: GoogleFonts.inter(fontWeight: .w500),
 );
 
 final defaultTheme = ThemeData(

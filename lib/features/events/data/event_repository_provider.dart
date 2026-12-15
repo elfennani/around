@@ -1,5 +1,5 @@
-import 'package:around/features/events/application/event.dart';
-import 'package:around/features/events/application/event_repository.dart';
+import 'package:around/features/events/application/models/event.dart';
+import 'package:around/features/events/application/repositories/event_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 

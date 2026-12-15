@@ -13,6 +13,7 @@ class SavedScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
     final query = ref.watch(savedScreenStateProvider);
 
     if (query.isLoading) {
@@ -37,42 +38,72 @@ class SavedScreen extends ConsumerWidget {
     final events = (state as SavedScreenSuccess).events;
 
     return Scaffold(
-      appBar: AppBar(title: Text("Saved Events")),
-      body: ListView.separated(
-        separatorBuilder: (_, _) => SizedBox(height: 16),
-        itemCount: events.length,
-        padding: EdgeInsets.all(16),
-        itemBuilder: (context, index) {
-          final event = events[index];
-          final saveEventMutationById = saveEventMutation(event.id);
-          final saveEventState = ref.watch(saveEventMutationById);
-          final savedScreenState = ref.watch(savedScreenStateProvider);
-
-          final isSaved =
-              savedScreenState.hasValue &&
-              savedScreenState.requireValue is SavedScreenSuccess &&
-              (savedScreenState.requireValue as SavedScreenSuccess).events.any(
-                (ev) => ev.id == event.id,
-              );
-
-          final isPending =
-              !savedScreenState.hasValue ||
-              savedScreenState.requireValue is SavedScreenNotAuthenticated ||
-              saveEventState.isPending ||
-              savedScreenState.isRefreshing;
-
-          return EventCard(
-            event: event,
-            onTap: () => context.push("/event/${event.id}"),
-            saved: isSaved,
-            onSave: isPending
-                ? null
-                : () => saveEventMutationById.run(
-                    ref,
-                    (tx) async => await saveEventTransaction(tx, ref, event.id),
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: .stretch,
+                children: [
+                  Container(height: 8),
+                  Text(
+                    "Saved Events",
+                    style: theme.textTheme.headlineLarge?.copyWith(),
                   ),
-          );
-        },
+                  Opacity(
+                    opacity: 0.66,
+                    child: Text(
+                      "Keep track of the events you’ve saved and easily find them whenever you’re ready to attend.",
+                      style: TextStyle(fontStyle: .italic),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView.separated(
+                separatorBuilder: (_, _) => SizedBox(height: 16),
+                itemCount: events.length,
+                padding: EdgeInsets.all(16),
+                itemBuilder: (context, index) {
+                  final event = events[index];
+                  final saveEventMutationById = saveEventMutation(event.id);
+                  final saveEventState = ref.watch(saveEventMutationById);
+                  final savedScreenState = ref.watch(savedScreenStateProvider);
+
+                  final isSaved =
+                      savedScreenState.hasValue &&
+                      savedScreenState.requireValue is SavedScreenSuccess &&
+                      (savedScreenState.requireValue as SavedScreenSuccess)
+                          .events
+                          .any((ev) => ev.id == event.id);
+
+                  final isPending =
+                      !savedScreenState.hasValue ||
+                      savedScreenState.requireValue
+                          is SavedScreenNotAuthenticated ||
+                      saveEventState.isPending ||
+                      savedScreenState.isRefreshing;
+
+                  return EventCard(
+                    event: event,
+                    onTap: () => context.push("/event/${event.id}"),
+                    saved: isSaved,
+                    onSave: isPending
+                        ? null
+                        : () => saveEventMutationById.run(
+                            ref,
+                            (tx) async =>
+                                await saveEventTransaction(tx, ref, event.id),
+                          ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

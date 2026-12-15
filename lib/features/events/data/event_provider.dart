@@ -1,4 +1,4 @@
-import 'package:around/features/events/application/event.dart';
+import 'package:around/features/events/application/models/event.dart';
 import 'package:around/features/events/data/event_repository_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

@@ -1,4 +1,4 @@
-import '../../../shared/models/venue.dart';
+import '../../../../shared/models/venue.dart';
 
 // TODO: Create standalone models for city and category
 class Event {

@@ -1,4 +1,5 @@
 import 'package:around/features/auth/application/auth_repository.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -17,6 +18,11 @@ class _AuthRepositoryImpl extends AuthRepository {
   @override
   bool isLoggedIn() {
     return supabase.auth.currentSession != null;
+  }
+
+  @override
+  Future<void> logOut() async {
+    await supabase.auth.signOut();
   }
 }
 

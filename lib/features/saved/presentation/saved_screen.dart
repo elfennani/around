@@ -1,3 +1,4 @@
+import 'package:around/core/widgets/logged_out_screen.dart';
 import 'package:around/features/saved/application/saved_screen_state.dart';
 import 'package:around/features/saved/data/saved_screen_state_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,25 +31,7 @@ class SavedScreen extends ConsumerWidget {
     final state = query.requireValue;
 
     if (state is SavedScreenNotAuthenticated) {
-      return Scaffold(
-        body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(24.0),
-            child: Center(
-              child: Column(
-                mainAxisAlignment: .center,
-                children: [
-                  Text("You are not signed in"),
-                  FilledButton(
-                    onPressed: () => context.push("/auth/login"),
-                    child: Text("Sign in"),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
+      return LoggedOutScreen();
     }
 
     final events = (state as SavedScreenSuccess).events;
@@ -67,16 +50,16 @@ class SavedScreen extends ConsumerWidget {
 
           final isSaved =
               savedScreenState.hasValue &&
-                  savedScreenState.requireValue is SavedScreenSuccess &&
-                  (savedScreenState.requireValue as SavedScreenSuccess).events.any(
-                        (ev) => ev.id == event.id,
-                  );
+              savedScreenState.requireValue is SavedScreenSuccess &&
+              (savedScreenState.requireValue as SavedScreenSuccess).events.any(
+                (ev) => ev.id == event.id,
+              );
 
           final isPending =
               !savedScreenState.hasValue ||
-                  savedScreenState.requireValue is SavedScreenNotAuthenticated ||
-                  saveEventState.isPending ||
-                  savedScreenState.isRefreshing;
+              savedScreenState.requireValue is SavedScreenNotAuthenticated ||
+              saveEventState.isPending ||
+              savedScreenState.isRefreshing;
 
           return EventCard(
             event: event,
@@ -85,9 +68,9 @@ class SavedScreen extends ConsumerWidget {
             onSave: isPending
                 ? null
                 : () => saveEventMutationById.run(
-              ref,
-                  (tx) async => await saveEventTransaction(tx, ref, event.id),
-            ),
+                    ref,
+                    (tx) async => await saveEventTransaction(tx, ref, event.id),
+                  ),
           );
         },
       ),

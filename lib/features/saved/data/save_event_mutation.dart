@@ -13,5 +13,5 @@ Future<void> saveEventTransaction(
   final repo = tx.get(savedRepositoryProvider);
 
   await repo.toggleSave(uuid);
-  ref.invalidate(savedScreenStateProvider);
+  ref.invalidate(savedScreenStateProvider, asReload: true);
 }

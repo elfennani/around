@@ -1,5 +1,6 @@
 import 'package:around/features/auth/data/auth_repository_provider.dart';
 import 'package:around/features/auth/data/login_mutation.dart';
+import 'package:around/features/profile/data/profile_provider.dart';
 import 'package:around/features/saved/data/saved_screen_state_provider.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:go_router/go_router.dart';
@@ -20,13 +21,24 @@ class LoginScreen extends ConsumerWidget {
     return Scaffold(
       body: SafeArea(
         child: Padding(
-          padding: EdgeInsetsGeometry.fromLTRB(24, 48, 24, 24),
+          padding: EdgeInsetsGeometry.fromLTRB(24, 24, 24, 24),
           child: Column(
             spacing: 32,
             children: [
               Column(
                 crossAxisAlignment: .stretch,
                 children: [
+                  Transform.translate(
+                    offset: Offset(-16, 0),
+                    child: Align(
+                      alignment: .topStart,
+                      child: IconButton(
+                        onPressed: context.pop,
+                        icon: Icon(Icons.arrow_back, color: theme.colorScheme.onSurface,),
+                      ),
+                    ),
+                  ),
+                  Container(height: 8),
                   Text(
                     "Login",
                     style: theme.textTheme.headlineLarge?.copyWith(),
@@ -142,7 +154,11 @@ class LoginScreen extends ConsumerWidget {
                                   passwordController.text,
                                 );
 
-                                ref.invalidate(savedScreenStateProvider);
+                                ref.invalidate(
+                                  savedScreenStateProvider,
+                                  asReload: true,
+                                );
+                                ref.invalidate(profileProvider, asReload: true);
 
                                 if (context.mounted) {
                                   context.pop();

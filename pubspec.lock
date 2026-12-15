@@ -637,6 +637,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.2.0"
+  platform_image_converter:
+    dependency: "direct main"
+    description:
+      name: platform_image_converter
+      sha256: "56f347413e4a1288777a225f0f6cf68daa43b15a3b79640506f5d2ef60763abd"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.4.0"
   plugin_platform_interface:
     dependency: transitive
     description:

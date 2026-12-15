@@ -34,6 +34,35 @@ class _SavedRepositoryImpl extends SavedRepository {
 
     return SavedScreenSuccess(events);
   }
+
+  @override
+  Future<void> toggleSave(String eventUuid) async {
+    if (!authRepository.isLoggedIn()) {
+      throw Exception("User not authenticated");
+    }
+
+    final userId = supabase.auth.currentUser!.id;
+
+    final savedEvents = await supabase
+        .from("saved_events")
+        .select()
+        .eq("event_id", eventUuid)
+        .eq("user_id", userId)
+        .maybeSingle();
+
+    if (savedEvents == null) {
+      await supabase.from("saved_events").insert({
+        "user_id": userId,
+        "event_id": eventUuid,
+      });
+    } else {
+      await supabase
+          .from("saved_events")
+          .delete()
+          .eq("event_id", eventUuid)
+          .eq("user_id", userId);
+    }
+  }
 }
 
 final savedRepositoryProvider = Provider<SavedRepository>(

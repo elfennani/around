@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/event_card.dart';
+import '../data/save_event_mutation.dart';
 
 class SavedScreen extends ConsumerWidget {
   const SavedScreen({super.key});
@@ -59,9 +60,34 @@ class SavedScreen extends ConsumerWidget {
         itemCount: events.length,
         padding: EdgeInsets.all(16),
         itemBuilder: (context, index) {
+          final event = events[index];
+          final saveEventMutationById = saveEventMutation(event.id);
+          final saveEventState = ref.watch(saveEventMutationById);
+          final savedScreenState = ref.watch(savedScreenStateProvider);
+
+          final isSaved =
+              savedScreenState.hasValue &&
+                  savedScreenState.requireValue is SavedScreenSuccess &&
+                  (savedScreenState.requireValue as SavedScreenSuccess).events.any(
+                        (ev) => ev.id == event.id,
+                  );
+
+          final isPending =
+              !savedScreenState.hasValue ||
+                  savedScreenState.requireValue is SavedScreenNotAuthenticated ||
+                  saveEventState.isPending ||
+                  savedScreenState.isRefreshing;
+
           return EventCard(
-            event: events[index],
-            onTap: () => context.push("/event/${events[index].id}"),
+            event: event,
+            onTap: () => context.push("/event/${event.id}"),
+            saved: isSaved,
+            onSave: isPending
+                ? null
+                : () => saveEventMutationById.run(
+              ref,
+                  (tx) async => await saveEventTransaction(tx, ref, event.id),
+            ),
           );
         },
       ),

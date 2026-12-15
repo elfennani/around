@@ -6,16 +6,16 @@ class AppIconButton extends StatelessWidget {
     super.key,
     required this.icon,
     this.onTap,
-    this.enabled = true,
   });
 
   final IconData icon;
   final Function()? onTap;
-  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final enabled = onTap != null;
+
     return Material(
       color: enabled
           ? theme.colorScheme.surfaceContainer
@@ -25,7 +25,7 @@ class AppIconButton extends StatelessWidget {
         onTap: enabled ? onTap : null,
         borderRadius: BorderRadius.circular(999),
         child: Opacity(
-          opacity: enabled ? 1 : 0.66,
+          opacity: enabled ? 1 : 0.25,
           child: Padding(padding: const EdgeInsets.all(8.0), child: Icon(icon)),
         ),
       ),

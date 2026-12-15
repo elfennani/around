@@ -4,6 +4,9 @@ import 'package:around/core/widgets/icon_button.dart';
 import 'package:around/core/widgets/pill.dart';
 import 'package:around/core/widgets/truncated_text.dart';
 import 'package:around/features/events/data/event_provider.dart';
+import 'package:around/features/saved/application/saved_screen_state.dart';
+import 'package:around/features/saved/data/save_event_mutation.dart';
+import 'package:around/features/saved/data/saved_screen_state_provider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -14,6 +17,35 @@ class EventDetailsScreen extends ConsumerWidget {
   final String id;
 
   const EventDetailsScreen({super.key, required this.id});
+
+  Widget buildSaveButton(WidgetRef ref) {
+    final saveEventMutationById = saveEventMutation(id);
+    final saveEventState = ref.watch(saveEventMutationById);
+    final savedScreenState = ref.watch(savedScreenStateProvider);
+
+    final isSaved =
+        savedScreenState.hasValue &&
+        savedScreenState.requireValue is SavedScreenSuccess &&
+        (savedScreenState.requireValue as SavedScreenSuccess).events.any(
+          (ev) => ev.id == id,
+        );
+
+    final isPending =
+        !savedScreenState.hasValue ||
+        savedScreenState.requireValue is SavedScreenNotAuthenticated ||
+        saveEventState.isPending ||
+        savedScreenState.isRefreshing;
+
+    return AppIconButton(
+      onTap: isPending
+          ? null
+          : () => saveEventMutationById.run(
+              ref,
+              (tx) async => await saveEventTransaction(tx, ref, id),
+            ),
+      icon: !isSaved ? Icons.bookmark_outline_sharp : Icons.bookmark_sharp,
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -85,10 +117,7 @@ class EventDetailsScreen extends ConsumerWidget {
                                     ],
                                   ),
                                 ),
-                                AppIconButton(
-                                  onTap: () {},
-                                  icon: Icons.bookmark_outline_sharp,
-                                ),
+                                buildSaveButton(ref),
                               ],
                             ),
                             Column(

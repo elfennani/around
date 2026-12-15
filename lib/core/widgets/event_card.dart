@@ -5,10 +5,18 @@ import 'package:material_ui/material_ui.dart';
 import '../extensions/String+DateDisplayFormat.dart';
 
 class EventCard extends StatelessWidget {
-  const EventCard({super.key, required this.event, this.onTap});
+  const EventCard({
+    super.key,
+    required this.event,
+    this.onTap,
+    this.onSave,
+    this.saved = false,
+  });
 
   final BasicEvent event;
   final Function()? onTap;
+  final Function()? onSave;
+  final bool saved;
 
   @override
   Widget build(BuildContext context) {
@@ -136,10 +144,18 @@ class EventCard extends StatelessWidget {
                 color: theme.colorScheme.surface,
                 child: InkWell(
                   borderRadius: BorderRadius.circular(999),
-                  onTap: () {},
+                  onTap: onSave,
                   child: Padding(
                     padding: const EdgeInsets.all(8),
-                    child: Icon(Icons.bookmark_outline_sharp, size: 16),
+                    child: Opacity(
+                      opacity: onSave == null ? 0.33 : 1,
+                      child: Icon(
+                        saved
+                            ? Icons.bookmark_sharp
+                            : Icons.bookmark_outline_sharp,
+                        size: 16,
+                      ),
+                    ),
                   ),
                 ),
               ),

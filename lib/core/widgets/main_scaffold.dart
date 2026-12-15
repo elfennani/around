@@ -13,7 +13,7 @@ class MainScaffold extends StatelessWidget {
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: navigationShell.currentIndex,
         onTap: (index) {
-          if (index == 3){
+          if (index == 3) {
             context.push("/event/new");
             return;
           }
@@ -30,18 +30,15 @@ class MainScaffold extends StatelessWidget {
             label: "Discover",
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.bookmark_outline_sharp),
-            activeIcon: Icon(Icons.bookmark_sharp),
+            icon: Icon(Icons.bookmarks_outlined),
+            activeIcon: Icon(Icons.bookmarks_sharp),
             label: "Saved",
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.person_sharp),
             label: "Profile",
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.add),
-            label: "Create",
-          ),
+          BottomNavigationBarItem(icon: Icon(Icons.add), label: "Create"),
         ],
       ),
     );

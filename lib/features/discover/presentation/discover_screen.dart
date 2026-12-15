@@ -3,17 +3,18 @@ import 'package:around/core/widgets/list_mode_toggle.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../shared/models/basic_event.dart';
+import '../../saved/application/saved_screen_state.dart';
+import '../../saved/data/save_event_mutation.dart';
+import '../../saved/data/saved_screen_state_provider.dart';
 import '../data/discover_events_provider.dart';
 
 class DiscoverScreen extends ConsumerWidget {
   const DiscoverScreen({super.key});
 
-  Widget buildContent(AsyncValue<List<BasicEvent>> data) {
+  Widget buildContent(WidgetRef ref, AsyncValue<List<BasicEvent>> data) {
     if (data.hasError) {
-      print(data.error);
       return Center(child: Text('Error loading events: ${data.error}'));
     } else if (!data.hasValue) {
       return Center(child: CircularProgressIndicator());
@@ -25,9 +26,34 @@ class DiscoverScreen extends ConsumerWidget {
         itemCount: events.length,
         padding: EdgeInsets.all(16),
         itemBuilder: (context, index) {
+          final event = events[index];
+          final saveEventMutationById = saveEventMutation(event.id);
+          final saveEventState = ref.watch(saveEventMutationById);
+          final savedScreenState = ref.watch(savedScreenStateProvider);
+
+          final isSaved =
+              savedScreenState.hasValue &&
+              savedScreenState.requireValue is SavedScreenSuccess &&
+              (savedScreenState.requireValue as SavedScreenSuccess).events.any(
+                (ev) => ev.id == event.id,
+              );
+
+          final isPending =
+              !savedScreenState.hasValue ||
+              savedScreenState.requireValue is SavedScreenNotAuthenticated ||
+              saveEventState.isPending ||
+              savedScreenState.isRefreshing;
+
           return EventCard(
-            event: events[index],
-            onTap: () => context.push("/event/${events[index].id}"),
+            event: event,
+            onTap: () => context.push("/event/${event.id}"),
+            saved: isSaved,
+            onSave: isPending
+                ? null
+                : () => saveEventMutationById.run(
+                    ref,
+                    (tx) async => await saveEventTransaction(tx, ref, event.id),
+                  ),
           );
         },
       );
@@ -177,7 +203,7 @@ class DiscoverScreen extends ConsumerWidget {
               ),
             ),
 
-            Expanded(child: buildContent(events)),
+            Expanded(child: buildContent(ref, events)),
           ],
         ),
       ),

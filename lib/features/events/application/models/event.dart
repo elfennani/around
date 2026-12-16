@@ -29,6 +29,7 @@ class Event {
   factory Event.fromJson(Map<String, dynamic> json) {
     List<dynamic> images = json["event_images"];
     images.sort((a, b) => (a["order"] as int) - (b["order"] as int));
+    final venue = Venue.fromJson(json["venues"]);
 
     return Event(
       id: json["id"],
@@ -38,8 +39,8 @@ class Event {
       price: json["price"],
       description: json["description"],
       website: json["website_url"],
-      city: json["cities"]["name"],
-      venue: .fromJson(json["venues"]),
+      city: venue.city.name,
+      venue: venue,
       images: images.map((image) => image["image_url"] as String).toList(),
     );
   }

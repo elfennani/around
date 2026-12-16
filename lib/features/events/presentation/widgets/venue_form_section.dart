@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:around/features/events/application/models/venue_selection.dart';
 import 'package:around/features/events/application/repositories/event_repository.dart';
 import 'package:around/features/events/data/event_repository_provider.dart';
 import 'package:around/features/events/presentation/widgets/form_section.dart';
@@ -37,18 +38,24 @@ class VenuesNotifier extends AsyncNotifier<List<Venue>> {
 }
 
 class VenueFormSection extends StatefulWidget {
-  const VenueFormSection({super.key});
+  const VenueFormSection({
+    super.key,
+    required this.value,
+    required this.onChange,
+  });
+
+  final VenueSelection value;
+  final Function(VenueSelection) onChange;
 
   @override
   State<VenueFormSection> createState() => _VenueFormSectionState();
 }
 
 class _VenueFormSectionState extends State<VenueFormSection> {
-  VenueSelection value = VenueSelectionExisting();
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final value = widget.value;
 
     return FormSection(
       title: Text("Venue"),
@@ -72,7 +79,7 @@ class _VenueFormSectionState extends State<VenueFormSection> {
                     borderRadius: BorderRadius.circular(6),
                     child: InkWell(
                       onTap: () => setState(() {
-                        value = VenueSelectionExisting();
+                        widget.onChange(VenueSelectionExisting());
                       }),
                       borderRadius: BorderRadius.circular(6),
                       splashColor: theme.colorScheme.onSurfaceVariant
@@ -94,12 +101,12 @@ class _VenueFormSectionState extends State<VenueFormSection> {
                 Expanded(
                   child: Material(
                     color: theme.colorScheme.surface.withValues(
-                      alpha: value is VenueSelectionNew ? 1 : 0,
+                      alpha: value is VenueSelectionProposal ? 1 : 0,
                     ),
                     borderRadius: BorderRadius.circular(6),
                     child: InkWell(
                       onTap: () => setState(() {
-                        value = VenueSelectionNew();
+                        widget.onChange(VenueSelectionProposal());
                       }),
                       borderRadius: BorderRadius.circular(6),
                       splashColor: theme.colorScheme.onSurfaceVariant
@@ -107,7 +114,7 @@ class _VenueFormSectionState extends State<VenueFormSection> {
                       child: Padding(
                         padding: const EdgeInsets.all(12.0),
                         child: Opacity(
-                          opacity: value is VenueSelectionNew ? 1 : 0.66,
+                          opacity: value is VenueSelectionProposal ? 1 : 0.66,
                           child: Row(
                             mainAxisAlignment: .center,
                             spacing: 8,
@@ -131,16 +138,16 @@ class _VenueFormSectionState extends State<VenueFormSection> {
         ),
 
         switch (value) {
-          VenueSelectionNew() => VenueProposingForm(
-            value: value as VenueSelectionNew,
+          VenueSelectionProposal() => VenueProposingForm(
+            value: value,
             onChange: (newValue) => setState(() {
-              value = newValue;
+              widget.onChange(newValue);
             }),
           ),
           VenueSelectionExisting() => VenueSelectExisting(
-            value: value as VenueSelectionExisting,
+            value: value,
             onChange: (newValue) => setState(() {
-              value = newValue;
+              widget.onChange(newValue);
             }),
           ),
         },
@@ -156,8 +163,8 @@ class VenueProposingForm extends StatelessWidget {
     required this.onChange,
   });
 
-  final VenueSelectionNew value;
-  final Function(VenueSelectionNew) onChange;
+  final VenueSelectionProposal value;
+  final Function(VenueSelectionProposal) onChange;
 
   Future<void> chooseLocation(BuildContext context) async {
     final picked = await showMapLocationPicker(
@@ -203,6 +210,7 @@ class VenueProposingForm extends StatelessWidget {
             ),
             TextFormField(
               style: theme.textTheme.bodyMedium,
+              controller: value.nameController,
               decoration: InputDecoration(hintText: "Your proposed venue name"),
             ),
           ],
@@ -217,6 +225,7 @@ class VenueProposingForm extends StatelessWidget {
             ),
             TextFormField(
               style: theme.textTheme.bodyMedium,
+              controller: value.addressController,
               decoration: InputDecoration(hintText: "Your proposed venue name"),
             ),
           ],
@@ -230,7 +239,9 @@ class VenueProposingForm extends StatelessWidget {
               "City",
               style: theme.textTheme.labelLarge?.copyWith(height: 1),
             ),
-            CityDropdown(),
+            CityDropdown(
+              onChange: (city) => onChange(value.copyWith(city: city)),
+            ),
           ],
         ),
 
@@ -366,26 +377,4 @@ class VenueSelectExisting extends ConsumerWidget {
       ],
     );
   }
-}
-
-sealed class VenueSelection {}
-
-class VenueSelectionNew extends VenueSelection {
-  final double? latitude;
-  final double? longitude;
-
-  new({this.latitude, this.longitude});
-
-  VenueSelectionNew copyWith({double? latitude, double? longitude}) {
-    return VenueSelectionNew(
-      latitude: latitude ?? this.latitude,
-      longitude: longitude ?? this.longitude,
-    );
-  }
-}
-
-class VenueSelectionExisting extends VenueSelection {
-  final Venue? venue;
-
-  VenueSelectionExisting({this.venue});
 }

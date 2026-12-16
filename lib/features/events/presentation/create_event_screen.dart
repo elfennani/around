@@ -1,24 +1,71 @@
 import 'dart:typed_data';
 
+import 'package:around/features/events/application/models/venue_selection.dart';
+import 'package:around/features/events/presentation/create_event_viewmodel.dart';
 import 'package:around/features/events/presentation/widgets/category_dropdown.dart';
 import 'package:around/features/events/presentation/widgets/form_section.dart';
-import 'package:around/features/events/presentation/widgets/form_section.dart';
-import 'package:around/features/events/presentation/widgets/form_section.dart';
 import 'package:around/features/events/presentation/widgets/venue_form_section.dart';
+import 'package:around/shared/models/category.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
-class CreateEventScreen extends ConsumerStatefulWidget {
+class CreateEventScreen extends ConsumerWidget {
   const CreateEventScreen({super.key});
 
   @override
-  ConsumerState<CreateEventScreen> createState() => _CreateEventScreenState();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(createEventViewModelProvider);
+
+    return switch (state) {
+      CreateEventStateForm() => CreateEventForm(),
+      CreateEventStateUploading(progress: final p, total: final t) =>
+        CreateEventStatusScreen(status: "Uploading images... $p/$t"),
+      CreateEventStateSaving() => CreateEventStatusScreen(
+        status: "Saving Event...",
+      ),
+      CreateEventStateSuccess() => CreateEventStatusScreen(
+        status: "Event Created Successful",
+      ),
+      CreateEventStateError(error: final err) => CreateEventStatusScreen(
+        status: "Failed to upload event: $err",
+      ),
+    };
+  }
 }
 
-class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
+class CreateEventStatusScreen extends StatelessWidget {
+  const CreateEventStatusScreen({super.key, required this.status});
+
+  final String status;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(child: Center(child: Text(status))),
+    );
+  }
+}
+
+class CreateEventForm extends ConsumerStatefulWidget {
+  const CreateEventForm({super.key});
+
+  @override
+  ConsumerState<CreateEventForm> createState() => _CreateEventFormState();
+}
+
+class _CreateEventFormState extends ConsumerState<CreateEventForm> {
+  final TextEditingController titleController = TextEditingController();
+  final TextEditingController descriptionController = TextEditingController();
+  final TextEditingController dateController = TextEditingController();
+  final TextEditingController timeController = TextEditingController();
+  final TextEditingController priceController = TextEditingController();
+  final TextEditingController websiteController = TextEditingController();
+
   List<Uint8List> images = List.empty();
+  VenueSelection venueSelection = VenueSelectionExisting();
+  Category? category;
 
   Future<void> pickImages() async {
     final picker = ImagePicker();
@@ -36,10 +83,37 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
     });
   }
 
-  final TextEditingController titleController = TextEditingController();
-  final TextEditingController descriptionController = TextEditingController();
-  final TextEditingController dateController = TextEditingController();
-  final TextEditingController timeController = TextEditingController();
+  Future<void> submit() async {
+    List<int> dateSplit = dateController.text
+        .split("/")
+        .map((item) => int.parse(item))
+        .toList();
+    List<int> timeSplit = timeController.text
+        .split(":")
+        .map((item) => int.parse(item))
+        .toList();
+
+    final startsAt = DateTime(
+      dateSplit[2],
+      dateSplit[1],
+      dateSplit[0],
+      timeSplit[0],
+      timeSplit[1],
+    );
+
+    await ref
+        .read(createEventViewModelProvider.notifier)
+        .submit(
+          imagesData: images,
+          title: titleController.text,
+          description: descriptionController.text,
+          category: category!,
+          price: int.parse(priceController.text),
+          website: websiteController.text,
+          startsAt: startsAt,
+          venueSelection: venueSelection,
+        );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -219,6 +293,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
                         ),
                         TextFormField(
                           style: theme.textTheme.bodyMedium,
+                          controller: priceController,
                           keyboardType: .numberWithOptions(
                             signed: false,
                             decimal: false,
@@ -243,6 +318,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
                         TextFormField(
                           style: theme.textTheme.bodyMedium,
                           keyboardType: .url,
+                          controller: websiteController,
                           decoration: InputDecoration(
                             hintText: "www.example.com",
                           ),
@@ -259,7 +335,11 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
                             height: 1,
                           ),
                         ),
-                        CategoryDropdown(),
+                        CategoryDropdown(
+                          onChange: (cat) => setState(() {
+                            category = cat;
+                          }),
+                        ),
                       ],
                     ),
                     Column(
@@ -295,6 +375,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
                           minLines: 6,
                           maxLines: 6,
                           maxLength: 500,
+                          controller: descriptionController,
                           decoration: InputDecoration(
                             hintText: "Describe your event in a few words",
                             counterText: "",
@@ -393,14 +474,19 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
                   ],
                 ),
 
-                VenueFormSection(),
+                VenueFormSection(
+                  value: venueSelection,
+                  onChange: (newSel) => setState(() {
+                    venueSelection = newSel;
+                  }),
+                ),
 
                 SizedBox(
                   width: .infinity,
                   height: 60,
                   child: FilledButton(
                     style: ButtonStyle(),
-                    onPressed: () {},
+                    onPressed: submit,
                     child: Row(
                       mainAxisAlignment: .center,
                       crossAxisAlignment: .center,

@@ -1,8 +1,10 @@
+import 'city.dart';
+
 class Venue {
   final int id;
   final String name;
   final String address;
-  final String city;
+  final City city;
   final (double, double) coordinates;
   final String? image;
 
@@ -18,11 +20,11 @@ class Venue {
   factory Venue.fromJson(Map<String, dynamic> json) {
     return Venue(
       id: json["id"],
-      city: json["cities"]["name"],
+      city: City.fromJson(json["cities"]),
       name: json["name"],
       address: json["address"],
       coordinates: (json["latitude"], json["longitude"]),
-      image: json["image_url"]
+      image: json["image_url"],
     );
   }
 

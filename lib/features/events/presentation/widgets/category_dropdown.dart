@@ -1,11 +1,13 @@
+import 'package:around/core/extensions/String+Capitalize.dart';
 import 'package:around/features/events/data/categories_provider.dart';
+import 'package:around/shared/models/category.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/extensions/String+Capitalize.dart';
-
 class CategoryDropdown extends ConsumerWidget {
-  const CategoryDropdown({super.key});
+  const CategoryDropdown({super.key, this.onChange});
+
+  final Function(Category)? onChange;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -25,7 +27,11 @@ class CategoryDropdown extends ConsumerWidget {
           )
           .toList(),
       onChanged: (value) {
-        // Handle selection
+        if (value != null) {
+          onChange?.call(
+            categoriesState.requireValue.firstWhere((cat) => cat.slug == value),
+          );
+        }
       },
     );
   }

@@ -102,7 +102,6 @@ class EventDetailsScreen extends ConsumerWidget {
                                               event.startsAt.toDisplayFormat(),
                                             ),
                                           ),
-                                          Pill(child: Text(event.category)),
                                           Pill(
                                             child: Text(
                                               event.city.capitalize(),
@@ -115,6 +114,8 @@ class EventDetailsScreen extends ConsumerWidget {
                                         event.title,
                                         style: theme.textTheme.titleLarge,
                                       ),
+
+                                      Text(event.category, style: theme.textTheme.labelMedium?.copyWith(height: 1),)
                                     ],
                                   ),
                                 ),

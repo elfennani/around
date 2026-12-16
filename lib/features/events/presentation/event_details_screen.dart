@@ -4,6 +4,7 @@ import 'package:around/core/widgets/icon_button.dart';
 import 'package:around/core/widgets/pill.dart';
 import 'package:around/core/widgets/truncated_text.dart';
 import 'package:around/features/events/data/event_provider.dart';
+import 'package:around/features/events/presentation/widgets/venue_card.dart';
 import 'package:around/features/saved/application/saved_screen_state.dart';
 import 'package:around/features/saved/data/save_event_mutation.dart';
 import 'package:around/features/saved/data/saved_screen_state_provider.dart';
@@ -146,49 +147,7 @@ class EventDetailsScreen extends ConsumerWidget {
                                     color: theme.colorScheme.onSurfaceVariant,
                                   ),
                                 ),
-                                IntrinsicHeight(
-                                  child: Row(
-                                    crossAxisAlignment: .start,
-                                    spacing: 16,
-                                    children: [
-                                      Container(
-                                        width: 80,
-                                        height: 80,
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(
-                                            8,
-                                          ),
-                                          color: theme
-                                              .colorScheme
-                                              .surfaceContainer,
-                                        ),
-                                        child: event.venue.image != null
-                                            ? CachedNetworkImage(
-                                                imageUrl: event.venue.image!,
-                                              )
-                                            : Container(),
-                                      ),
-                                      Expanded(
-                                        child: Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            vertical: 8.0,
-                                          ),
-                                          child: Column(
-                                            crossAxisAlignment: .stretch,
-                                            children: [
-                                              Text(
-                                                event.venue.name,
-                                                style:
-                                                    theme.textTheme.titleMedium,
-                                              ),
-                                              Text(event.venue.address),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
+                                VenueCard(venue: event.venue),
                               ],
                             ),
                           ],

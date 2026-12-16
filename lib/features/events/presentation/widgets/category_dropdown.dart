@@ -1,19 +1,29 @@
+import 'package:around/features/events/data/categories_provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class CategoryDropdown extends StatelessWidget {
+import '../../../../core/extensions/String+Capitalize.dart';
+
+class CategoryDropdown extends ConsumerWidget {
   const CategoryDropdown({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    // TODO: Load categories from database;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final categoriesState = ref.watch(categoriesProvider);
+    final theme = Theme.of(context);
 
     return DropdownButtonFormField<String>(
       decoration: const InputDecoration(hintText: 'Select category'),
-      items: const [
-        DropdownMenuItem(value: 'sports', child: Text('Sports')),
-        DropdownMenuItem(value: 'music', child: Text('Music')),
-        DropdownMenuItem(value: 'other', child: Text('Other')),
-      ],
+      style: theme.textTheme.bodyMedium,
+      enabled: categoriesState.hasValue,
+      items: categoriesState.value
+          ?.map(
+            (category) => DropdownMenuItem(
+              value: category.slug,
+              child: Text(category.name.capitalize()),
+            ),
+          )
+          .toList(),
       onChanged: (value) {
         // Handle selection
       },

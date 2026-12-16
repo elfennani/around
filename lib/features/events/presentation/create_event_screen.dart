@@ -1,6 +1,10 @@
 import 'dart:typed_data';
 
 import 'package:around/features/events/presentation/widgets/category_dropdown.dart';
+import 'package:around/features/events/presentation/widgets/form_section.dart';
+import 'package:around/features/events/presentation/widgets/form_section.dart';
+import 'package:around/features/events/presentation/widgets/form_section.dart';
+import 'package:around/features/events/presentation/widgets/venue_form_section.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
@@ -73,7 +77,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
                   ],
                 ),
 
-                _FormSection(
+                FormSection(
                   title: Text("Basic information"),
                   description: Text(
                     ("Let's start with the basics about your event"),
@@ -231,6 +235,25 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
                       spacing: 8,
                       children: [
                         Text(
+                          "Website",
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            height: 1,
+                          ),
+                        ),
+                        TextFormField(
+                          style: theme.textTheme.bodyMedium,
+                          keyboardType: .url,
+                          decoration: InputDecoration(
+                            hintText: "www.example.com",
+                          ),
+                        ),
+                      ],
+                    ),
+                    Column(
+                      crossAxisAlignment: .stretch,
+                      spacing: 8,
+                      children: [
+                        Text(
                           "Category",
                           style: theme.textTheme.labelLarge?.copyWith(
                             height: 1,
@@ -274,7 +297,6 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
                           maxLength: 500,
                           decoration: InputDecoration(
                             hintText: "Describe your event in a few words",
-                            suffixText: "MAD",
                             counterText: "",
                           ),
                         ),
@@ -282,7 +304,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
                     ),
                   ],
                 ),
-                _FormSection(
+                FormSection(
                   title: Text("Date & Time"),
                   description: Text("When is your event"),
                   children: [
@@ -299,16 +321,32 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
                         TextFormField(
                           readOnly: true,
                           controller: dateController,
+                          style: theme.textTheme.bodyMedium,
                           decoration: const InputDecoration(
                             hintText: 'Select date',
                             suffixIcon: Icon(Icons.calendar_today),
                           ),
                           onTap: () async {
+                            DateTime initialDate = DateTime.now();
+
+                            if (dateController.text.isNotEmpty) {
+                              List<int> split = dateController.text
+                                  .split("/")
+                                  .map((item) => int.parse(item))
+                                  .toList();
+
+                              initialDate = DateTime(
+                                split[2],
+                                split[1],
+                                split[0],
+                              );
+                            }
+
                             final date = await showDatePicker(
                               context: context,
-                              initialDate: DateTime.now(),
+                              initialDate: initialDate,
                               firstDate: DateTime.now(),
-                              lastDate: DateTime(2030),
+                              lastDate: DateTime(2037),
                             );
 
                             if (date != null) {
@@ -332,6 +370,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
                         ),
                         TextFormField(
                           readOnly: true,
+                          style: theme.textTheme.bodyMedium,
                           controller: timeController,
                           decoration: const InputDecoration(
                             hintText: 'Select time',
@@ -353,64 +392,37 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
                     ),
                   ],
                 ),
+
+                VenueFormSection(),
+
                 SizedBox(
                   width: .infinity,
                   height: 60,
                   child: FilledButton(
                     style: ButtonStyle(),
-                    onPressed: (){},
-                    child: Text(
-                      "Sign in",
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        fontSize: 16,
-                        color: theme.colorScheme.onPrimary,
-                      ),
+                    onPressed: () {},
+                    child: Row(
+                      mainAxisAlignment: .center,
+                      crossAxisAlignment: .center,
+                      spacing: 8,
+                      children: [
+                        Icon(Icons.add, size: 24),
+                        Text(
+                          "Create Event",
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            fontSize: 16,
+                            color: theme.colorScheme.onPrimary,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                )
+                ),
               ],
             ),
           ),
         ),
       ),
-    );
-  }
-}
-
-class _FormSection extends StatelessWidget {
-  const _FormSection({
-    super.key,
-    required this.title,
-    required this.description,
-    required this.children,
-  });
-
-  final Widget title;
-  final Widget description;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Column(
-      crossAxisAlignment: .stretch,
-      spacing: 16,
-      children: [
-        Column(
-          crossAxisAlignment: .stretch,
-          children: [
-            DefaultTextStyle(style: theme.textTheme.titleLarge!, child: title),
-            DefaultTextStyle(
-              style: theme.textTheme.bodySmall!.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-              child: description,
-            ),
-          ],
-        ),
-        ...children,
-      ],
     );
   }
 }

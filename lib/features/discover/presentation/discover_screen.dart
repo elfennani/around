@@ -122,7 +122,6 @@ class DiscoverScreen extends ConsumerWidget {
                   Expanded(
                     child: Material(
                       borderRadius: BorderRadius.circular(999),
-                      color: theme.colorScheme.surfaceContainer,
                       child: InkWell(
                         onTap: () {},
                         borderRadius: BorderRadius.circular(999),
@@ -130,7 +129,7 @@ class DiscoverScreen extends ConsumerWidget {
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(999),
                             border: BoxBorder.all(
-                              color: theme.colorScheme.surfaceContainerHigh,
+                              color: theme.colorScheme.outline,
                             ),
                           ),
                           child: Padding(

@@ -74,6 +74,7 @@ class LoginScreen extends ConsumerWidget {
                           TextFormField(
                             style: theme.textTheme.bodyMedium,
                             controller: emailController,
+                            keyboardType: .emailAddress,
                             decoration: InputDecoration(
                               hintText: "john.smith@example.xyz",
                               suffixIcon: Icon(Icons.alternate_email_sharp),

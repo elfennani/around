@@ -25,4 +25,9 @@ class Venue {
       image: json["image_url"]
     );
   }
+
+  @override
+  String toString() {
+    return "Venue (id: $id, name: $name, coordinates: (${coordinates.$1}, ${coordinates.$2})";
+  }
 }

@@ -77,6 +77,7 @@ final lightTheme = defaultTheme.copyWith(
   colorScheme: lightColorScheme,
   inputDecorationTheme: InputDecorationTheme(
     isDense: true,
+
     contentPadding: EdgeInsetsGeometry.symmetric(horizontal: 16, vertical: 14),
     suffixIconColor: lightColorScheme.onSurface,
     border: OutlineInputBorder(

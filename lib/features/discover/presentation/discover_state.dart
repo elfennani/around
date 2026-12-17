@@ -2,6 +2,7 @@ import 'package:around/features/discover/application/models/time_filter.dart';
 import 'package:around/features/events/application/models/event.dart';
 import 'package:around/shared/models/basic_event.dart';
 import 'package:around/shared/models/basic_event.dart';
+import 'package:around/shared/models/category.dart';
 import 'package:around/shared/models/city.dart';
 import 'package:around/shared/models/list_mode.dart';
 
@@ -14,6 +15,8 @@ class DiscoverState {
   final String? error;
   final City? city;
   final String searchQuery;
+  final bool isFree;
+  final Category? category;
 
   DiscoverState({
     required this.listMode,
@@ -24,6 +27,8 @@ class DiscoverState {
     required this.isError,
     this.city,
     this.searchQuery = "",
+    required this.isFree,
+    this.category,
   });
 
   DiscoverState copyWith({
@@ -36,6 +41,9 @@ class DiscoverState {
     City? city,
     bool resetCity = false,
     String? searchQuery,
+    bool? isFree,
+    Category? category,
+    bool resetCategory = false,
   }) {
     return DiscoverState(
       listMode: listMode ?? this.listMode,
@@ -46,6 +54,8 @@ class DiscoverState {
       error: error ?? this.error,
       searchQuery: searchQuery ?? this.searchQuery,
       city: resetCity ? null : (city ?? this.city),
+      isFree: isFree ?? this.isFree,
+      category: resetCategory ? null : (category ?? this.category),
     );
   }
 }

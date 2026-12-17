@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:around/features/discover/application/models/time_filter.dart';
 import 'package:around/features/discover/presentation/discover_state.dart';
 import 'package:around/shared/models/basic_event.dart';
+import 'package:around/shared/models/category.dart';
 import 'package:around/shared/models/city.dart';
 import 'package:around/shared/models/list_mode.dart';
 import 'package:around/shared/providers/prefs_provider.dart';
@@ -30,6 +31,7 @@ class DiscoverViewModel extends Notifier<DiscoverState> {
       isLoading: true,
       isError: false,
       error: null,
+      isFree: false,
     );
 
     // `.microtask` allows the async work to run after the current function ends
@@ -45,6 +47,8 @@ class DiscoverViewModel extends Notifier<DiscoverState> {
       state = (withState ?? state).copyWith(isLoading: true, isError: false);
       final timeFilter = (withState ?? state).timeFilter;
       final cityFilter = (withState ?? state).city;
+      final categoryFilter = (withState ?? state).category;
+      final isFreeFilter = (withState ?? state).isFree;
       final now = DateTime.now();
 
       var query = Supabase.instance.client
@@ -67,6 +71,14 @@ class DiscoverViewModel extends Notifier<DiscoverState> {
 
       if (cityFilter != null) {
         query = query.eq("venues.cities.id", cityFilter.id);
+      }
+
+      if (categoryFilter != null) {
+        query = query.eq("category_id", categoryFilter.id);
+      }
+
+      if (isFreeFilter) {
+        query = query.eq("price", 0);
       }
 
       if (state.searchQuery.trim().isNotEmpty) {
@@ -105,6 +117,17 @@ class DiscoverViewModel extends Notifier<DiscoverState> {
     } else {
       prefs.remove("city_filter");
     }
+
+    load();
+  }
+
+  // There's no need to persist these filters
+  void setExtraFilters({Category? category, required bool isFree}) {
+    state = state.copyWith(
+      category: category,
+      resetCategory: category == null,
+      isFree: isFree,
+    );
 
     load();
   }

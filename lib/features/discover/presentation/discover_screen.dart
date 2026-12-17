@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:around/core/extensions/String+Capitalize.dart';
 import 'package:around/core/widgets/event_card.dart';
 import 'package:around/core/widgets/event_list_item.dart';
@@ -5,6 +7,8 @@ import 'package:around/core/widgets/list_mode_toggle.dart';
 import 'package:around/features/discover/application/models/time_filter.dart';
 import 'package:around/features/discover/presentation/discover_view_model.dart';
 import 'package:around/features/events/data/cities_provider.dart';
+import 'package:around/features/events/presentation/create_event/widgets/category_dropdown.dart';
+import 'package:around/shared/models/category.dart';
 import 'package:around/shared/models/city.dart';
 import 'package:flutter_debouncer/flutter_debouncer.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,65 +19,209 @@ import '../../saved/application/saved_screen_state.dart';
 import '../../saved/data/save_event_mutation.dart';
 import '../../saved/data/saved_screen_state_provider.dart';
 
+class _OtherFiltersSheet extends ConsumerStatefulWidget {
+  const _OtherFiltersSheet({super.key});
+
+  @override
+  ConsumerState<_OtherFiltersSheet> createState() => __OtherFiltersSheetState();
+}
+
+class __OtherFiltersSheetState extends ConsumerState<_OtherFiltersSheet> {
+  int randomKey = Random().nextInt(9999);
+
+  Category? category;
+  bool free = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final state = ref.read(discoverViewModelProvider);
+    category = state.category;
+    free = state.isFree;
+  }
+
+  void onConfirm() {
+    ref
+        .read(discoverViewModelProvider.notifier)
+        .setExtraFilters(isFree: free, category: category);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 24.0, horizontal: 24),
+      child: Column(
+        crossAxisAlignment: .stretch,
+        mainAxisSize: MainAxisSize.min,
+        spacing: 16,
+        children: [
+          Column(
+            crossAxisAlignment: .stretch,
+            mainAxisSize: MainAxisSize.min,
+            spacing: 8,
+            children: [
+              Text("Filters", style: Theme.of(context).textTheme.labelMedium),
+              Divider(
+                color: Theme.of(context).colorScheme.outline
+                    .withValues(alpha: 0.5),
+              ),
+            ],
+          ),
+
+          Column(
+            crossAxisAlignment: .stretch,
+            spacing: 4,
+            children: [
+              Row(
+                mainAxisAlignment: .spaceBetween,
+                children: [
+                  Text(
+                    "Category",
+                    style: theme.textTheme.labelLarge?.copyWith(height: 1),
+                  ),
+                  InkWell(
+                    onTap: () => setState(() {
+                      randomKey = Random().nextInt(9999);
+                      category = null;
+                    }),
+                    borderRadius: .circular(999),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8.0,
+                        vertical: 6,
+                      ),
+                      child: Text(
+                        "Remove",
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          height: 1,
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              CategoryDropdown(
+                key: ValueKey(randomKey),
+                initialState: category,
+                onChange: (cat) => setState(() {
+                  category = cat;
+                }),
+              ),
+            ],
+          ),
+
+          Row(
+            crossAxisAlignment: .center,
+            spacing: 8,
+            children: [
+              Switch(
+                value: free,
+                onChanged: (value) {
+                  setState(() {
+                    free = value;
+                  });
+                },
+              ),
+              Text(
+                "Free events only",
+                style: theme.textTheme.labelLarge?.copyWith(height: 1),
+              ),
+            ],
+          ),
+
+          SizedBox(
+            width: .infinity,
+            height: 48,
+            child: FilledButton(
+              style: ButtonStyle(),
+              onPressed: () {
+                onConfirm();
+                Navigator.pop(context);
+              },
+              child: Row(
+                mainAxisAlignment: .center,
+                crossAxisAlignment: .center,
+                spacing: 8,
+                children: [
+                  Icon(Icons.check, size: 16),
+                  Text(
+                    "Confirm Filters",
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      fontSize: 14,
+                      color: theme.colorScheme.onPrimary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 // `ref.watch` doesn't trigger a rerender inside the builder function
-class _CitySelector extends ConsumerWidget {
-  const _CitySelector({super.key});
+class _CitySelectorSheet extends ConsumerWidget {
+  const _CitySelectorSheet({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final citiesState = ref.watch(citiesProvider);
 
-    return SizedBox(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 24.0, horizontal: 12),
-        child: Column(
-          crossAxisAlignment: .stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12.0),
-              child: Column(
-                crossAxisAlignment: .stretch,
-                mainAxisSize: MainAxisSize.min,
-                spacing: 8,
-                children: [
-                  Text("City", style: Theme.of(context).textTheme.labelMedium),
-                  Divider(
-                    color: Theme.of(context).colorScheme.outline
-                        .withValues(alpha: 0.5),
-                  ),
-                ],
-              ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 24.0, horizontal: 12),
+      child: Column(
+        crossAxisAlignment: .stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12.0),
+            child: Column(
+              crossAxisAlignment: .stretch,
+              mainAxisSize: MainAxisSize.min,
+              spacing: 8,
+              children: [
+                Text("City", style: Theme.of(context).textTheme.labelMedium),
+                Divider(
+                  color: Theme.of(context).colorScheme.outline
+                      .withValues(alpha: 0.5),
+                  height: 1,
+                  thickness: 1,
+                ),
+              ],
+            ),
+          ),
+
+          if (citiesState.isLoading && !citiesState.hasValue)
+            AspectRatio(
+              aspectRatio: 3,
+              child: Center(child: CircularProgressIndicator()),
             ),
 
-            if (citiesState.isLoading && !citiesState.hasValue)
-              AspectRatio(
-                aspectRatio: 3,
-                child: Center(child: CircularProgressIndicator()),
-              ),
+          if (citiesState.hasValue)
+            TextButton(
+              onPressed: () {
+                ref.read(discoverViewModelProvider.notifier).setCity(null);
+                Navigator.pop(context);
+              },
+              child: SizedBox(width: .infinity, child: Text("Morocco")),
+            ),
 
-            if (citiesState.hasValue)
-              TextButton(
-                onPressed: () {
-                  ref.read(discoverViewModelProvider.notifier).setCity(null);
-                  Navigator.pop(context);
-                },
-                child: SizedBox(width: .infinity, child: Text("Morocco")),
+          for (final city in citiesState.value ?? <City>[])
+            TextButton(
+              onPressed: () {
+                ref.read(discoverViewModelProvider.notifier).setCity(city);
+                Navigator.pop(context);
+              },
+              child: SizedBox(
+                width: .infinity,
+                child: Text(city.name.capitalize()),
               ),
-
-            for (final city in citiesState.value ?? <City>[])
-              TextButton(
-                onPressed: () {
-                  ref.read(discoverViewModelProvider.notifier).setCity(city);
-                  Navigator.pop(context);
-                },
-                child: SizedBox(
-                  width: .infinity,
-                  child: Text(city.name.capitalize()),
-                ),
-              ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }
@@ -170,7 +318,15 @@ class DiscoverScreen extends ConsumerWidget {
     showModalBottomSheet(
       context: context,
       backgroundColor: Theme.of(context).colorScheme.surface,
-      builder: (context) => _CitySelector(),
+      builder: (context) => _CitySelectorSheet(),
+    );
+  }
+
+  void onOtherFiltersBottomSheet(BuildContext context, WidgetRef ref) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      builder: (context) => _OtherFiltersSheet(),
     );
   }
 
@@ -323,7 +479,7 @@ class DiscoverScreen extends ConsumerWidget {
                     color: theme.colorScheme.surfaceContainer,
                     borderRadius: BorderRadius.circular(999),
                     child: InkWell(
-                      onTap: () {},
+                      onTap: () => onOtherFiltersBottomSheet(context, ref),
                       borderRadius: BorderRadius.circular(999),
                       child: Padding(
                         padding: const EdgeInsets.all(8.0),

@@ -5,9 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CategoryDropdown extends ConsumerWidget {
-  const CategoryDropdown({super.key, this.onChange});
+  const CategoryDropdown({super.key, this.onChange, this.initialState});
 
   final Function(Category)? onChange;
+  final Category? initialState;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -18,6 +19,7 @@ class CategoryDropdown extends ConsumerWidget {
       decoration: const InputDecoration(hintText: 'Select category'),
       style: theme.textTheme.bodyMedium,
       enabled: categoriesState.hasValue,
+      initialValue: initialState?.slug,
       items: categoriesState.value
           ?.map(
             (category) => DropdownMenuItem(

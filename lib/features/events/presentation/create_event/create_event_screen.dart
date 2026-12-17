@@ -1,15 +1,16 @@
 import 'dart:typed_data';
 
 import 'package:around/features/events/application/models/venue_selection.dart';
-import 'package:around/features/events/presentation/create_event_viewmodel.dart';
-import 'package:around/features/events/presentation/widgets/category_dropdown.dart';
-import 'package:around/features/events/presentation/widgets/form_section.dart';
-import 'package:around/features/events/presentation/widgets/venue_form_section.dart';
+import 'package:around/features/events/presentation/create_event/create_event_viewmodel.dart';
+import 'package:around/features/events/presentation/create_event/widgets/category_dropdown.dart';
 import 'package:around/shared/models/category.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'widgets/form_section.dart';
+import 'widgets/venue_form_section.dart';
 
 class CreateEventScreen extends ConsumerWidget {
   const CreateEventScreen({super.key});

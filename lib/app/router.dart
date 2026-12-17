@@ -1,7 +1,7 @@
 import 'package:around/core/widgets/main_scaffold.dart';
 import 'package:around/features/auth/presentation/login_screen.dart';
 import 'package:around/features/discover/presentation/discover_screen.dart';
-import 'package:around/features/events/presentation/create_event_screen.dart';
+import 'package:around/features/events/presentation/create_event/create_event_screen.dart';
 import 'package:around/features/events/presentation/event_details_screen.dart';
 import 'package:around/features/profile/presentation/profile_screen.dart';
 import 'package:around/features/saved/presentation/saved_screen.dart';

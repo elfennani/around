@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:around/features/events/application/models/venue_selection.dart';
 import 'package:around/features/events/application/repositories/event_repository.dart';
 import 'package:around/features/events/data/event_repository_provider.dart';
-import 'package:around/features/events/presentation/widgets/form_section.dart';
+import 'package:around/features/events/presentation/create_event/widgets/city_dropdown.dart';
 import 'package:around/features/events/presentation/widgets/venue_card.dart';
 import 'package:around/shared/models/venue.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -11,9 +11,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:map_location_picker/map_location_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/utils/get_static_map_url.dart';
-import '../../../../shared/models/city.dart';
-import 'city_dropdown.dart';
+import '../../../../../core/utils/get_static_map_url.dart';
+import '../../../../../shared/models/city.dart';
+import 'form_section.dart';
 
 final venuesProvider = AsyncNotifierProvider<VenuesNotifier, List<Venue>>(
   VenuesNotifier.new,

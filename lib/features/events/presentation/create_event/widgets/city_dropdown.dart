@@ -1,10 +1,9 @@
 
 import 'package:around/core/extensions/String+Capitalize.dart';
 import 'package:around/features/events/data/cities_provider.dart';
+import 'package:around/shared/models/city.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../../shared/models/city.dart';
 
 class CityDropdown extends ConsumerWidget {
   const CityDropdown({super.key, this.onChange});

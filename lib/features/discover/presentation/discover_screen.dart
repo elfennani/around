@@ -475,17 +475,48 @@ class DiscoverScreen extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  Material(
-                    color: theme.colorScheme.surfaceContainer,
-                    borderRadius: BorderRadius.circular(999),
-                    child: InkWell(
-                      onTap: () => onOtherFiltersBottomSheet(context, ref),
-                      borderRadius: BorderRadius.circular(999),
-                      child: Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Icon(Icons.tune),
+                  Stack(
+                    children: [
+                      Material(
+                        color: state.category != null || state.isFree
+                            ? theme.colorScheme.primary.withValues(alpha: 0.1)
+                            : theme.colorScheme.surfaceContainer,
+                        borderRadius: BorderRadius.circular(999),
+                        child: InkWell(
+                          onTap: () => onOtherFiltersBottomSheet(context, ref),
+                          borderRadius: BorderRadius.circular(999),
+                          child: Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Icon(Icons.tune),
+                          ),
+                        ),
                       ),
-                    ),
+                      if (state.category != null || state.isFree)
+                        Positioned(
+                          top: 0,
+                          right: 0,
+                          child: Container(
+                            width: 12,
+                            height: 12,
+                            decoration: BoxDecoration(
+                              color: theme.colorScheme.primary,
+                              borderRadius: .circular(999),
+                            ),
+                            child: Center(
+                              child: Text(
+                                ((state.category != null ? 1 : 0) +
+                                        (state.isFree ? 1 : 0))
+                                    .toString(),
+                                style: TextStyle(
+                                  fontSize: 8,
+                                  color: theme.colorScheme.onPrimary,
+                                  fontWeight: .w900,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 ],
               ),

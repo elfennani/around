@@ -6,6 +6,7 @@ import 'package:around/features/discover/application/models/time_filter.dart';
 import 'package:around/features/discover/presentation/discover_view_model.dart';
 import 'package:around/features/events/data/cities_provider.dart';
 import 'package:around/shared/models/city.dart';
+import 'package:flutter_debouncer/flutter_debouncer.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -79,7 +80,22 @@ class _CitySelector extends ConsumerWidget {
 }
 
 class DiscoverScreen extends ConsumerWidget {
-  const DiscoverScreen({super.key});
+  DiscoverScreen({super.key});
+
+  final TextEditingController searchController = TextEditingController();
+  final Debouncer _debouncer = Debouncer();
+
+  void handleSearchChange(WidgetRef ref) {
+    const duration = Duration(milliseconds: 300);
+    _debouncer.debounce(
+      duration: duration,
+      onDebounce: () {
+        ref
+            .read(discoverViewModelProvider.notifier)
+            .setSearchQuery(searchController.text);
+      },
+    );
+  }
 
   Widget buildContent(WidgetRef ref) {
     final state = ref.watch(discoverViewModelProvider);
@@ -249,7 +265,9 @@ class DiscoverScreen extends ConsumerWidget {
                             color: theme.colorScheme.primary,
                           ),
                           Text(
-                            state.city == null ? "Morocco" : "${state.city!.name.capitalize()}, Morocco",
+                            state.city == null
+                                ? "Morocco"
+                                : "${state.city!.name.capitalize()}, Morocco",
                             style: theme.textTheme.titleSmall?.copyWith(
                               color: theme.colorScheme.primary,
                             ),
@@ -268,38 +286,34 @@ class DiscoverScreen extends ConsumerWidget {
                 spacing: 8,
                 children: [
                   Expanded(
-                    child: Material(
-                      borderRadius: BorderRadius.circular(999),
-                      child: InkWell(
-                        onTap: () {},
-                        borderRadius: BorderRadius.circular(999),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(999),
-                            border: BoxBorder.all(
-                              color: theme.colorScheme.outline,
+                    child: SizedBox(
+                      height: 40,
+                      child: TextField(
+                        style: theme.textTheme.bodyMedium?.copyWith(height: 1),
+                        controller: searchController,
+                        onChanged: (_) => handleSearchChange(ref),
+                        decoration: InputDecoration(
+                          prefixIcon: Transform.translate(
+                            offset: .new(4, 0),
+                            child: Icon(Icons.search, size: 24),
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: .circular(999),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: .circular(999),
+                            borderSide: BorderSide(
+                              color: theme.colorScheme.primary,
                             ),
                           ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              vertical: 8,
-                              horizontal: 12,
-                            ),
-                            child: Row(
-                              spacing: 8,
-                              children: [
-                                Icon(
-                                  Icons.search,
-                                  color: theme.colorScheme.onSurfaceVariant,
-                                ),
-                                Text(
-                                  "Search...",
-                                  style: TextStyle(
-                                    color: theme.colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
-                              ],
-                            ),
+                          prefixIconConstraints: BoxConstraints.tight(
+                            .new(40, 24),
+                          ),
+                          hintText: "Search...",
+                          contentPadding: .symmetric(vertical: 14),
+                          hintStyle: theme.textTheme.bodyMedium?.copyWith(
+                            height: 1,
+                            color: theme.colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ),

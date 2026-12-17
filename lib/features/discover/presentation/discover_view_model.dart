@@ -69,6 +69,10 @@ class DiscoverViewModel extends Notifier<DiscoverState> {
         query = query.eq("venues.cities.id", cityFilter.id);
       }
 
+      if (state.searchQuery.trim().isNotEmpty) {
+        query = query.ilike('title', '%${state.searchQuery.trim()}%');
+      }
+
       final data = await query.order("starts_at", ascending: true);
 
       final events = data.map((event) => BasicEvent.fromJson(event)).toList();
@@ -102,6 +106,11 @@ class DiscoverViewModel extends Notifier<DiscoverState> {
       prefs.remove("city_filter");
     }
 
+    load();
+  }
+
+  void setSearchQuery(String query) {
+    state = state.copyWith(searchQuery: query);
     load();
   }
 }

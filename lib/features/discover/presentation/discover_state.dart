@@ -13,6 +13,7 @@ class DiscoverState {
   final bool isError;
   final String? error;
   final City? city;
+  final String searchQuery;
 
   DiscoverState({
     required this.listMode,
@@ -22,6 +23,7 @@ class DiscoverState {
     this.error,
     required this.isError,
     this.city,
+    this.searchQuery = "",
   });
 
   DiscoverState copyWith({
@@ -33,6 +35,7 @@ class DiscoverState {
     String? error,
     City? city,
     bool resetCity = false,
+    String? searchQuery,
   }) {
     return DiscoverState(
       listMode: listMode ?? this.listMode,
@@ -41,6 +44,7 @@ class DiscoverState {
       isLoading: isLoading ?? this.isLoading,
       isError: isError ?? this.isError,
       error: error ?? this.error,
+      searchQuery: searchQuery ?? this.searchQuery,
       city: resetCity ? null : (city ?? this.city),
     );
   }

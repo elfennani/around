@@ -1,8 +1,11 @@
+import 'package:around/core/extensions/String+Capitalize.dart';
 import 'package:around/core/widgets/event_card.dart';
 import 'package:around/core/widgets/event_list_item.dart';
 import 'package:around/core/widgets/list_mode_toggle.dart';
 import 'package:around/features/discover/application/models/time_filter.dart';
 import 'package:around/features/discover/presentation/discover_view_model.dart';
+import 'package:around/features/events/data/cities_provider.dart';
+import 'package:around/shared/models/city.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +13,70 @@ import 'package:material_ui/material_ui.dart';
 import '../../saved/application/saved_screen_state.dart';
 import '../../saved/data/save_event_mutation.dart';
 import '../../saved/data/saved_screen_state_provider.dart';
+
+// `ref.watch` doesn't trigger a rerender inside the builder function
+class _CitySelector extends ConsumerWidget {
+  const _CitySelector({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final citiesState = ref.watch(citiesProvider);
+
+    return SizedBox(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 24.0, horizontal: 12),
+        child: Column(
+          crossAxisAlignment: .stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12.0),
+              child: Column(
+                crossAxisAlignment: .stretch,
+                mainAxisSize: MainAxisSize.min,
+                spacing: 8,
+                children: [
+                  Text("City", style: Theme.of(context).textTheme.labelMedium),
+                  Divider(
+                    color: Theme.of(context).colorScheme.outline
+                        .withValues(alpha: 0.5),
+                  ),
+                ],
+              ),
+            ),
+
+            if (citiesState.isLoading && !citiesState.hasValue)
+              AspectRatio(
+                aspectRatio: 3,
+                child: Center(child: CircularProgressIndicator()),
+              ),
+
+            if (citiesState.hasValue)
+              TextButton(
+                onPressed: () {
+                  ref.read(discoverViewModelProvider.notifier).setCity(null);
+                  Navigator.pop(context);
+                },
+                child: SizedBox(width: .infinity, child: Text("Morocco")),
+              ),
+
+            for (final city in citiesState.value ?? <City>[])
+              TextButton(
+                onPressed: () {
+                  ref.read(discoverViewModelProvider.notifier).setCity(city);
+                  Navigator.pop(context);
+                },
+                child: SizedBox(
+                  width: .infinity,
+                  child: Text(city.name.capitalize()),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 class DiscoverScreen extends ConsumerWidget {
   const DiscoverScreen({super.key});
@@ -83,6 +150,14 @@ class DiscoverScreen extends ConsumerWidget {
     }
   }
 
+  void onShowCityFilterBottomSheet(BuildContext context, WidgetRef ref) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      builder: (context) => _CitySelector(),
+    );
+  }
+
   void onShowTimeFilterBottomSheet(BuildContext context, WidgetRef ref) {
     showModalBottomSheet(
       context: context,
@@ -146,7 +221,7 @@ class DiscoverScreen extends ConsumerWidget {
             Center(
               child: InkWell(
                 borderRadius: BorderRadius.circular(999),
-                onTap: () {},
+                onTap: () => onShowCityFilterBottomSheet(context, ref),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     vertical: 4,
@@ -174,7 +249,7 @@ class DiscoverScreen extends ConsumerWidget {
                             color: theme.colorScheme.primary,
                           ),
                           Text(
-                            "Morocco",
+                            state.city == null ? "Morocco" : "${state.city!.name.capitalize()}, Morocco",
                             style: theme.textTheme.titleSmall?.copyWith(
                               color: theme.colorScheme.primary,
                             ),

@@ -1,6 +1,9 @@
+import 'dart:convert';
+
 import 'package:around/features/discover/application/models/time_filter.dart';
 import 'package:around/features/discover/presentation/discover_state.dart';
 import 'package:around/shared/models/basic_event.dart';
+import 'package:around/shared/models/city.dart';
 import 'package:around/shared/models/list_mode.dart';
 import 'package:around/shared/providers/prefs_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,9 +19,13 @@ class DiscoverViewModel extends Notifier<DiscoverState> {
   @override
   DiscoverState build() {
     prefs = ref.read(prefsProvider);
+    final cityJson = prefs.getString("city_filter");
+    final city = cityJson != null ? City.fromJson(jsonDecode(cityJson)) : null;
+
     final initialState = DiscoverState(
       listMode: prefs.getBool('list_mode_card') ?? true ? .card : .list,
       timeFilter: prefs.getTimeFilter(),
+      city: city,
       events: .empty(),
       isLoading: true,
       isError: false,
@@ -28,15 +35,16 @@ class DiscoverViewModel extends Notifier<DiscoverState> {
     // `.microtask` allows the async work to run after the current function ends
     // or returns. It is used here to avoid race condition (even though it is
     // theoretically impossible to happen here)
-    Future.microtask(() => load(initialState: initialState));
+    Future.microtask(() => load(withState: initialState));
 
     return initialState;
   }
 
-  Future<void> load({DiscoverState? initialState}) async {
+  Future<void> load({DiscoverState? withState}) async {
     try {
-      state = (initialState ?? state).copyWith(isLoading: true, isError: false);
-      final timeFilter = (initialState ?? state).timeFilter;
+      state = (withState ?? state).copyWith(isLoading: true, isError: false);
+      final timeFilter = (withState ?? state).timeFilter;
+      final cityFilter = (withState ?? state).city;
       final now = DateTime.now();
 
       var query = Supabase.instance.client
@@ -44,7 +52,8 @@ class DiscoverViewModel extends Notifier<DiscoverState> {
           .select("""
             *,
             event_images ( * ),
-            categories ( name )
+            categories ( name ),
+            venues!inner ( id, cities!inner ( id ) ) 
           """)
           .eq("status", "published")
           .gte("starts_at", now.toIso8601String());
@@ -54,6 +63,10 @@ class DiscoverViewModel extends Notifier<DiscoverState> {
           "starts_at",
           now.add(timeFilter.duration).toIso8601String(),
         );
+      }
+
+      if (cityFilter != null) {
+        query = query.eq("venues.cities.id", cityFilter.id);
       }
 
       final data = await query.order("starts_at", ascending: true);
@@ -78,6 +91,17 @@ class DiscoverViewModel extends Notifier<DiscoverState> {
   void setTimeFilter(TimeFilter timeFilter) {
     state = state.copyWith(timeFilter: timeFilter);
     prefs.setTimeFilter(timeFilter);
+    load();
+  }
+
+  void setCity(City? city) {
+    state = state.copyWith(city: city, resetCity: city == null);
+    if (city != null) {
+      prefs.setString("city_filter", jsonEncode(city.toJson()));
+    } else {
+      prefs.remove("city_filter");
+    }
+
     load();
   }
 }

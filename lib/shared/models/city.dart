@@ -22,4 +22,14 @@ class City {
       longitude: json["longitude"],
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      "id": id,
+      "name": name,
+      "country": country,
+      "latitude": latitude,
+      "longitude": longitude,
+    };
+  }
 }

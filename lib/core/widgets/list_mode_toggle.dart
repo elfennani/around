@@ -47,15 +47,20 @@ class _ListModeToggleItem extends StatelessWidget {
 }
 
 class ListModeToggle extends StatefulWidget {
-  const ListModeToggle({super.key});
+  const ListModeToggle({
+    super.key,
+    required this.value,
+    required this.onChange,
+  });
+
+  final ListMode value;
+  final Function(ListMode) onChange;
 
   @override
   State<ListModeToggle> createState() => _ListModeToggleState();
 }
 
 class _ListModeToggleState extends State<ListModeToggle> {
-  ListMode mode = .list;
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -70,17 +75,13 @@ class _ListModeToggleState extends State<ListModeToggle> {
           children: [
             _ListModeToggleItem(
               icon: Icon(Icons.list, size: 16),
-              active: mode == .list,
-              onTap: () => setState(() {
-                mode = ListMode.list;
-              }),
+              active: widget.value == .list,
+              onTap: () => widget.onChange(.list),
             ),
             _ListModeToggleItem(
               icon: Icon(Icons.calendar_view_day_outlined, size: 16),
-              active: mode == .card,
-              onTap: () => setState(() {
-                mode = ListMode.card;
-              }),
+              active: widget.value == .card,
+              onTap: () => widget.onChange(.card),
             ),
           ],
         ),

@@ -1,5 +1,7 @@
+import 'package:around/shared/providers/prefs_provider.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,5 +16,12 @@ Future<void> main() async {
     publishableKey: dotenv.get('SUPABASE_PUBLISHABLE_KEY'),
   );
 
-  runApp(ProviderScope(child: const MyApp()));
+  final prefs = await SharedPreferences.getInstance();
+
+  runApp(
+    ProviderScope(
+      overrides: [prefsProvider.overrideWithValue(prefs)],
+      child: const MyApp(),
+    ),
+  );
 }

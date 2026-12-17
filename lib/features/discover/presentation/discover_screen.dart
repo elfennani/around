@@ -1,5 +1,7 @@
 import 'package:around/core/widgets/event_card.dart';
+import 'package:around/core/widgets/event_list_item.dart';
 import 'package:around/core/widgets/list_mode_toggle.dart';
+import 'package:around/features/discover/presentation/discover_view_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +16,8 @@ class DiscoverScreen extends ConsumerWidget {
   const DiscoverScreen({super.key});
 
   Widget buildContent(WidgetRef ref, AsyncValue<List<BasicEvent>> data) {
+    final state = ref.watch(discoverViewModelProvider);
+
     if (data.hasError) {
       return Center(child: Text('Error loading events: ${data.error}'));
     } else if (!data.hasValue) {
@@ -22,9 +26,13 @@ class DiscoverScreen extends ConsumerWidget {
       final events = data.value!;
 
       return ListView.separated(
-        separatorBuilder: (_, _) => SizedBox(height: 16),
+        separatorBuilder: (_, _) =>
+            SizedBox(height: state.listMode == .card ? 16 : 0),
         itemCount: events.length,
-        padding: EdgeInsets.all(16),
+        padding: EdgeInsets.symmetric(
+          vertical: state.listMode == .card ? 16 : 8,
+          horizontal: state.listMode == .card ? 16 :0,
+        ),
         itemBuilder: (context, index) {
           final event = events[index];
           final saveEventMutationById = saveEventMutation(event.id);
@@ -44,17 +52,33 @@ class DiscoverScreen extends ConsumerWidget {
               saveEventState.isPending ||
               savedScreenState.isRefreshing;
 
-          return EventCard(
-            event: event,
-            onTap: () => context.push("/event/${event.id}"),
-            saved: isSaved,
-            onSave: isPending
-                ? null
-                : () => saveEventMutationById.run(
-                    ref,
-                    (tx) async => await saveEventTransaction(tx, ref, event.id),
-                  ),
-          );
+          if (state.listMode == .card) {
+            return EventCard(
+              event: event,
+              onTap: () => context.push("/event/${event.id}"),
+              saved: isSaved,
+              onSave: isPending
+                  ? null
+                  : () => saveEventMutationById.run(
+                      ref,
+                      (tx) async =>
+                          await saveEventTransaction(tx, ref, event.id),
+                    ),
+            );
+          } else {
+            return EventListItem(
+              event: event,
+              onTap: () => context.push("/event/${event.id}"),
+              saved: isSaved,
+              onSave: isPending
+                  ? null
+                  : () => saveEventMutationById.run(
+                      ref,
+                      (tx) async =>
+                          await saveEventTransaction(tx, ref, event.id),
+                    ),
+            );
+          }
         },
       );
     }
@@ -64,6 +88,7 @@ class DiscoverScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final events = ref.watch(discoverEventsProvider);
+    final state = ref.watch(discoverViewModelProvider);
 
     return Scaffold(
       body: SafeArea(
@@ -197,7 +222,12 @@ class DiscoverScreen extends ConsumerWidget {
                     ),
                   ),
 
-                  ListModeToggle(),
+                  ListModeToggle(
+                    value: state.listMode,
+                    onChange: (mode) => ref
+                        .read(discoverViewModelProvider.notifier)
+                        .setListMode(mode),
+                  ),
                 ],
               ),
             ),

@@ -1,3 +1,4 @@
+import 'package:around/core/utils/show_snackbar_error.dart';
 import 'package:around/features/auth/data/auth_repository_provider.dart';
 import 'package:around/features/auth/data/login_mutation.dart';
 import 'package:around/features/profile/data/profile_provider.dart';
@@ -12,6 +13,45 @@ class LoginScreen extends ConsumerWidget {
   final TextEditingController passwordController = TextEditingController();
 
   LoginScreen({super.key});
+
+  Future<void> onLogin(BuildContext context, WidgetRef ref) async {
+    if (emailController.text.trim().isEmpty) {
+      showSnackBarError(context, "E-mail is required");
+      return;
+    }
+
+    if (!emailController.text.contains("@")) {
+      showSnackBarError(context, "E-mail is invalid");
+      return;
+    }
+
+    if (passwordController.text.trim().isEmpty) {
+      showSnackBarError(context, "Password is required");
+      return;
+    }
+
+    loginMutation.run(ref, (tx) async {
+      final authRepo = tx.get(authRepositoryProvider);
+      await authRepo.signIn(emailController.text, passwordController.text);
+
+      ref.invalidate(savedScreenStateProvider, asReload: true);
+      ref.invalidate(profileProvider, asReload: true);
+
+      if (context.mounted) {
+        context.go("/");
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text('Logged in successfully'),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+            duration: const Duration(seconds: 2),
+          ),
+        );
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -56,59 +96,56 @@ class LoginScreen extends ConsumerWidget {
                     ),
                   ],
                 ),
-                Padding(
-                  padding: EdgeInsetsGeometry.symmetric(vertical: 24),
-                  child: Column(
-                    spacing: 24,
-                    children: [
-                      Column(
-                        crossAxisAlignment: .stretch,
-                        spacing: 8,
-                        children: [
-                          Text(
-                            "E-mail",
-                            style: theme.textTheme.labelLarge?.copyWith(
-                              height: 1,
-                            ),
+                Column(
+                  spacing: 24,
+                  children: [
+                    Column(
+                      crossAxisAlignment: .stretch,
+                      spacing: 8,
+                      children: [
+                        Text(
+                          "E-mail",
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            height: 1,
                           ),
-                          TextFormField(
-                            style: theme.textTheme.bodyMedium,
-                            controller: emailController,
-                            keyboardType: .emailAddress,
-                            decoration: InputDecoration(
-                              hintText: "john.smith@example.xyz",
-                              suffixIcon: Icon(Icons.alternate_email_sharp),
-                            ),
+                        ),
+                        TextFormField(
+                          style: theme.textTheme.bodyMedium,
+                          controller: emailController,
+                          keyboardType: .emailAddress,
+                          decoration: InputDecoration(
+                            hintText: "john.smith@example.xyz",
+                            suffixIcon: Icon(Icons.alternate_email_sharp),
                           ),
-                        ],
-                      ),
-                      Column(
-                        crossAxisAlignment: .stretch,
-                        spacing: 8,
-                        children: [
-                          Text(
-                            "Password",
-                            style: theme.textTheme.labelLarge?.copyWith(
-                              height: 1,
-                            ),
+                        ),
+                      ],
+                    ),
+                    Column(
+                      crossAxisAlignment: .stretch,
+                      spacing: 8,
+                      children: [
+                        Text(
+                          "Password",
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            height: 1,
                           ),
-                          TextFormField(
-                            style: theme.textTheme.bodyMedium,
-                            controller: passwordController,
-                            obscureText: true,
-                            obscuringCharacter: "•",
-                            decoration: InputDecoration(
-                              hintText: "Your password",
-                              suffixIcon: Icon(Icons.password),
-                            ),
+                        ),
+                        TextFormField(
+                          style: theme.textTheme.bodyMedium,
+                          controller: passwordController,
+                          obscureText: true,
+                          obscuringCharacter: "•",
+                          decoration: InputDecoration(
+                            hintText: "Your password",
+                            suffixIcon: Icon(Icons.password),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
+                    ),
 
-                      if (loginState is MutationError)
-                        Text("Failed to sign in: ${loginState.error}"),
-                    ],
-                  ),
+                    if (loginState is MutationError)
+                      Text("Failed to sign in: ${loginState.error}"),
+                  ],
                 ),
                 Column(
                   spacing: 8,
@@ -120,7 +157,8 @@ class LoginScreen extends ConsumerWidget {
                         Opacity(opacity: 0.66, child: Text("Not registered?")),
                         Material(
                           child: InkWell(
-                            onTap: () {},
+                            onTap: () =>
+                                context.pushReplacement("/auth/signup"),
                             borderRadius: BorderRadius.circular(999),
                             child: Padding(
                               padding: EdgeInsetsGeometry.symmetric(
@@ -149,25 +187,7 @@ class LoginScreen extends ConsumerWidget {
                         style: ButtonStyle(),
                         onPressed: loginState is MutationPending
                             ? null
-                            : () {
-                                loginMutation.run(ref, (tx) async {
-                                  final authRepo = tx.get(authRepositoryProvider);
-                                  await authRepo.signIn(
-                                    emailController.text,
-                                    passwordController.text,
-                                  );
-
-                                  ref.invalidate(
-                                    savedScreenStateProvider,
-                                    asReload: true,
-                                  );
-                                  ref.invalidate(profileProvider, asReload: true);
-
-                                  if (context.mounted) {
-                                    context.pop();
-                                  }
-                                });
-                              },
+                            : () => onLogin(context, ref),
                         child: switch (loginState) {
                           MutationPending() => SizedBox(
                             width: 32,

@@ -1,29 +1,28 @@
 import 'package:around/core/widgets/event_card.dart';
 import 'package:around/core/widgets/event_list_item.dart';
 import 'package:around/core/widgets/list_mode_toggle.dart';
+import 'package:around/features/discover/application/models/time_filter.dart';
 import 'package:around/features/discover/presentation/discover_view_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../shared/models/basic_event.dart';
 import '../../saved/application/saved_screen_state.dart';
 import '../../saved/data/save_event_mutation.dart';
 import '../../saved/data/saved_screen_state_provider.dart';
-import '../data/discover_events_provider.dart';
 
 class DiscoverScreen extends ConsumerWidget {
   const DiscoverScreen({super.key});
 
-  Widget buildContent(WidgetRef ref, AsyncValue<List<BasicEvent>> data) {
+  Widget buildContent(WidgetRef ref) {
     final state = ref.watch(discoverViewModelProvider);
 
-    if (data.hasError) {
-      return Center(child: Text('Error loading events: ${data.error}'));
-    } else if (!data.hasValue) {
+    if (state.isError) {
+      return Center(child: Text('Error loading events: ${state.error}'));
+    } else if (state.isLoading) {
       return Center(child: CircularProgressIndicator());
     } else {
-      final events = data.value!;
+      final events = state.events;
 
       return ListView.separated(
         separatorBuilder: (_, _) =>
@@ -31,7 +30,7 @@ class DiscoverScreen extends ConsumerWidget {
         itemCount: events.length,
         padding: EdgeInsets.symmetric(
           vertical: state.listMode == .card ? 16 : 8,
-          horizontal: state.listMode == .card ? 16 :0,
+          horizontal: state.listMode == .card ? 16 : 0,
         ),
         itemBuilder: (context, index) {
           final event = events[index];
@@ -84,10 +83,59 @@ class DiscoverScreen extends ConsumerWidget {
     }
   }
 
+  void onShowTimeFilterBottomSheet(BuildContext context, WidgetRef ref) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      builder: (context) => SizedBox(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 24.0, horizontal: 12),
+          child: Column(
+            crossAxisAlignment: .stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12.0),
+                child: Column(
+                  crossAxisAlignment: .stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 8,
+                  children: [
+                    Text(
+                      "Time range",
+                      style: Theme.of(context).textTheme.labelMedium,
+                    ),
+                    Divider(
+                      color: Theme.of(context).colorScheme.outline
+                          .withValues(alpha: 0.5),
+                    ),
+                  ],
+                ),
+              ),
+
+              for (final timeFilter in TimeFilter.values)
+                TextButton(
+                  onPressed: () {
+                    ref
+                        .read(discoverViewModelProvider.notifier)
+                        .setTimeFilter(timeFilter);
+                    Navigator.pop(context);
+                  },
+                  child: SizedBox(
+                    width: .infinity,
+                    child: Text(timeFilter.label),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final events = ref.watch(discoverEventsProvider);
     final state = ref.watch(discoverViewModelProvider);
 
     return Scaffold(
@@ -205,7 +253,7 @@ class DiscoverScreen extends ConsumerWidget {
                 children: [
                   InkWell(
                     borderRadius: BorderRadius.circular(999),
-                    onTap: () {},
+                    onTap: () => onShowTimeFilterBottomSheet(context, ref),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
@@ -215,7 +263,10 @@ class DiscoverScreen extends ConsumerWidget {
                         spacing: 8,
                         children: [
                           Icon(Icons.calendar_month, size: 16),
-                          Text("In 7 days", style: theme.textTheme.labelMedium),
+                          Text(
+                            state.timeFilter.label,
+                            style: theme.textTheme.labelMedium,
+                          ),
                           Icon(Icons.keyboard_arrow_down, size: 16),
                         ],
                       ),
@@ -232,7 +283,7 @@ class DiscoverScreen extends ConsumerWidget {
               ),
             ),
 
-            Expanded(child: buildContent(ref, events)),
+            Expanded(child: buildContent(ref)),
           ],
         ),
       ),

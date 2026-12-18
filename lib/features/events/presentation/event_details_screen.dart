@@ -1,26 +1,85 @@
+import 'dart:math';
+
 import 'package:around/core/extensions/String+Capitalize.dart';
 import 'package:around/core/extensions/String+DateDisplayFormat.dart';
 import 'package:around/core/widgets/icon_button.dart';
 import 'package:around/core/widgets/pill.dart';
 import 'package:around/core/widgets/truncated_text.dart';
+import 'package:around/features/events/application/models/event.dart';
 import 'package:around/features/events/data/event_provider.dart';
 import 'package:around/features/events/presentation/widgets/venue_card.dart';
 import 'package:around/features/saved/application/saved_screen_state.dart';
 import 'package:around/features/saved/data/save_event_mutation.dart';
 import 'package:around/features/saved/data/saved_screen_state_provider.dart';
+import 'package:around/shared/models/category.dart';
+import 'package:around/shared/models/city.dart';
+import 'package:around/shared/models/venue.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-class EventDetailsScreen extends ConsumerWidget {
+class EventDetailsScreen extends ConsumerStatefulWidget {
   final String id;
 
   const EventDetailsScreen({super.key, required this.id});
 
+  @override
+  ConsumerState<EventDetailsScreen> createState() => _EventDetailsScreenState();
+}
+
+class _EventDetailsScreenState extends ConsumerState<EventDetailsScreen> {
+  int currentPage = 0;
+  double offset = 0;
+  final ScrollController scrollController = ScrollController();
+
+  final fakeEvent = Event(
+    id: "event-id",
+    title: "Sample Event",
+    startsAt: DateTime.now(),
+    category: "Sports",
+    price: 128,
+    description: "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966.",
+    website: "https://www.google.com",
+    city: "Oujda",
+    venue: Venue(
+      id: 1,
+      city: City(
+        id: "city_id",
+        name: "Oujda",
+        country: "Morocco",
+        latitude: 0,
+        longitude: 0,
+      ),
+      name: "Sample Venue Name",
+      address: "123 Example Street Address",
+      coordinates: (0, 0),
+    ),
+    images: ["https://placehold.co/400x400", "https://placehold.co/400x400"],
+  );
+
+  @override
+  void initState() {
+    super.initState();
+
+    scrollController.addListener(
+      () => setState(() {
+        offset = scrollController.offset;
+      }),
+    );
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
+
+    scrollController.dispose();
+  }
+
   Widget buildSaveButton(WidgetRef ref) {
-    final saveEventMutationById = saveEventMutation(id);
+    final saveEventMutationById = saveEventMutation(widget.id);
     final saveEventState = ref.watch(saveEventMutationById);
     final savedScreenState = ref.watch(savedScreenStateProvider);
 
@@ -28,7 +87,7 @@ class EventDetailsScreen extends ConsumerWidget {
         savedScreenState.hasValue &&
         savedScreenState.requireValue is SavedScreenSuccess &&
         (savedScreenState.requireValue as SavedScreenSuccess).events.any(
-          (ev) => ev.id == id,
+          (ev) => ev.id == widget.id,
         );
 
     final isPending =
@@ -42,171 +101,191 @@ class EventDetailsScreen extends ConsumerWidget {
           ? null
           : () => saveEventMutationById.run(
               ref,
-              (tx) async => await saveEventTransaction(tx, ref, id),
+              (tx) async => await saveEventTransaction(tx, ref, widget.id),
             ),
       icon: !isSaved ? Icons.bookmark_outline_sharp : Icons.bookmark_sharp,
     );
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final query = ref.watch(eventProvider(id));
+  Widget build(BuildContext context) {
+    final query = ref.watch(eventProvider(widget.id));
     final theme = Theme.of(context);
+    print(offset);
 
-    if (query.isLoading) {
-      return Scaffold(body: Center(child: CircularProgressIndicator()));
-    } else if (query.hasError) {
+    if (query.hasError) {
       return Scaffold(body: Center(child: Text(query.error.toString())));
     }
 
-    final event = query.value!;
+    final event = query.isLoading && !query.hasValue ? fakeEvent : query.value!;
 
-    return Scaffold(
-      body: Stack(
-        children: [
-          Column(
-            children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: .stretch,
-                    children: [
-                      Stack(
-                        children: [
-                          AspectRatio(
-                            aspectRatio: 1,
-                            child: CachedNetworkImage(
-                              fit: .cover,
-                              imageUrl: event.images[0],
-                            ),
-                          ),
-                        ],
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(16.0),
-                        child: Column(
-                          spacing: 24,
-                          children: [
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    spacing: 8,
-                                    crossAxisAlignment: .start,
-                                    children: [
-                                      Row(
-                                        spacing: 4,
-                                        children: [
-                                          Pill(
-                                            child: Text(
-                                              event.startsAt.toDisplayFormat(),
-                                            ),
-                                          ),
-                                          Pill(
-                                            child: Text(
-                                              event.city.capitalize(),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-
-                                      Text(
-                                        event.title,
-                                        style: theme.textTheme.titleLarge,
-                                      ),
-
-                                      Text(event.category, style: theme.textTheme.labelMedium?.copyWith(height: 1),)
-                                    ],
-                                  ),
-                                ),
-                                buildSaveButton(ref),
-                              ],
-                            ),
-                            Column(
-                              crossAxisAlignment: .stretch,
-                              spacing: 8,
-                              children: [
-                                Text(
-                                  "About this event",
-                                  style: theme.textTheme.labelSmall?.copyWith(
-                                    color: theme.colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
-                                TruncatedText(
-                                  event.description,
-                                  style: TextStyle(height: 1.66),
-                                ),
-                              ],
-                            ),
-                            Column(
-                              crossAxisAlignment: .stretch,
-                              spacing: 8,
-                              children: [
-                                Text(
-                                  "Venue",
-                                  style: theme.textTheme.labelSmall?.copyWith(
-                                    color: theme.colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
-                                VenueCard(venue: event.venue),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              Container(
-                width: .infinity,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surface,
-                  boxShadow: [
-                    BoxShadow(
-                      blurRadius: 12,
-                      color: Colors.black.withValues(
-                        alpha: theme.brightness == .light ? 0.07 : 0,
-                      ),
-                    ),
-                  ],
-                  border: BoxBorder.fromLTRB(
-                    top: BorderSide(
-                      color: theme.brightness == .light
-                          ? Colors.transparent
-                          : theme.colorScheme.outlineVariant,
-                    ),
-                  ),
-                ),
-                child: SafeArea(
-                  top: false,
-                  child: Padding(
-                    padding: EdgeInsetsGeometry.all(16),
-                    child: Row(
+    return Skeletonizer(
+      enabled: query.isLoading && !query.hasValue,
+      child: Scaffold(
+        body: Stack(
+          children: [
+            Column(
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    controller: scrollController,
+                    child: Column(
+                      crossAxisAlignment: .stretch,
                       children: [
-                        Column(
-                          crossAxisAlignment: .start,
-                          children: [
-                            Text("Price", style: theme.textTheme.labelSmall),
-                            Text(
-                              event.price == 0 ? "Free" : "${event.price} DH",
-                              style: theme.textTheme.headlineSmall?.copyWith(
-                                color: theme.colorScheme.primary,
-                                fontWeight: .w900,
-                                height: 1,
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            return Opacity(
+                              opacity:
+                                  1 -
+                                  min(offset / (constraints.maxWidth / 2), 1),
+                              child: Stack(
+                                alignment: .center,
+                                children: [
+                                  AspectRatio(
+                                    aspectRatio: 1,
+                                    child: PageView(
+                                      onPageChanged: (page) => setState(() {
+                                        currentPage = page;
+                                      }),
+                                      children: [
+                                        for (final image in event.images)
+                                          ClipRRect(
+                                            clipBehavior: Clip.hardEdge,
+                                            child: Transform.scale(
+                                              scale:
+                                                  1 +
+                                                  (min(offset / 100, 1) * 0.2),
+                                              child: CachedNetworkImage(
+                                                fit: .cover,
+                                                imageUrl: image,
+                                              ),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                  Positioned(
+                                    bottom: 16,
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: .circular(999),
+                                        color: theme.colorScheme.onSurface
+                                            .withValues(alpha: 0.5),
+                                      ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(4.0),
+                                        child: Row(
+                                          spacing: 4,
+                                          children: [
+                                            for (
+                                              int i = 0;
+                                              i < event.images.length;
+                                              i++
+                                            )
+                                              AnimatedContainer(
+                                                width: currentPage == i
+                                                    ? 16
+                                                    : 8,
+                                                height: 8,
+                                                decoration: BoxDecoration(
+                                                  borderRadius: .circular(999),
+                                                  color: theme
+                                                      .colorScheme
+                                                      .surface
+                                                      .withValues(
+                                                        alpha: currentPage == i
+                                                            ? 1
+                                                            : 0.5,
+                                                      ),
+                                                ),
+                                                duration: .new(
+                                                  milliseconds: 300,
+                                                ),
+                                              ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
-                          ],
+                            );
+                          },
                         ),
-                        Spacer(),
-                        FilledButton(
-                          onPressed: () => launchUrl(Uri.parse(event.website)),
-                          child: Row(
-                            spacing: 8,
+                        Padding(
+                          padding: const EdgeInsets.all(16.0),
+                          child: Column(
+                            spacing: 24,
                             children: [
-                              Text("Visit Website"),
-                              Icon(Icons.open_in_new_sharp),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      spacing: 8,
+                                      crossAxisAlignment: .start,
+                                      children: [
+                                        Row(
+                                          spacing: 4,
+                                          children: [
+                                            Pill(
+                                              child: Text(
+                                                event.startsAt
+                                                    .toDisplayFormat(),
+                                              ),
+                                            ),
+                                            Pill(
+                                              child: Text(
+                                                event.city.capitalize(),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+
+                                        Text(
+                                          event.title,
+                                          style: theme.textTheme.titleLarge,
+                                        ),
+
+                                        Text(
+                                          event.category,
+                                          style: theme.textTheme.labelMedium
+                                              ?.copyWith(height: 1),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  buildSaveButton(ref),
+                                ],
+                              ),
+                              Column(
+                                crossAxisAlignment: .stretch,
+                                spacing: 8,
+                                children: [
+                                  Text(
+                                    "About this event",
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      color: theme.colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                  Text(
+                                    event.description,
+                                    style: TextStyle(height: 1.66),
+                                  ),
+                                ],
+                              ),
+                              Column(
+                                crossAxisAlignment: .stretch,
+                                spacing: 8,
+                                children: [
+                                  Text(
+                                    "Venue",
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      color: theme.colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                  VenueCard(venue: event.venue),
+                                ],
+                              ),
                             ],
                           ),
                         ),
@@ -214,28 +293,89 @@ class EventDetailsScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
+
+                Container(
+                  width: .infinity,
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surface,
+                    boxShadow: [
+                      BoxShadow(
+                        blurRadius: 12,
+                        color: Colors.black.withValues(
+                          alpha: theme.brightness == .light ? 0.07 : 0,
+                        ),
+                      ),
+                    ],
+                    border: BoxBorder.fromLTRB(
+                      top: BorderSide(
+                        color: theme.brightness == .light
+                            ? Colors.transparent
+                            : theme.colorScheme.outlineVariant,
+                      ),
+                    ),
+                  ),
+                  child: SafeArea(
+                    top: false,
+                    child: Padding(
+                      padding: EdgeInsetsGeometry.all(16),
+                      child: Row(
+                        children: [
+                          Column(
+                            crossAxisAlignment: .start,
+                            children: [
+                              Text("Price", style: theme.textTheme.labelSmall),
+                              Text(
+                                event.price == 0 ? "Free" : "${event.price} DH",
+                                style: theme.textTheme.headlineSmall?.copyWith(
+                                  color: theme.colorScheme.primary,
+                                  fontWeight: .w900,
+                                  height: 1,
+                                ),
+                              ),
+                            ],
+                          ),
+                          Spacer(),
+                          FilledButton(
+                            onPressed: () =>
+                                launchUrl(Uri.parse(event.website)),
+                            child: Row(
+                              spacing: 8,
+                              children: [
+                                Text("Visit Website"),
+                                Icon(Icons.open_in_new_sharp),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            Positioned(
+              top: 16,
+              left: 16,
+              child: SafeArea(
+                bottom: false,
+                right: false,
+                child: AppIconButton(
+                  icon: Icons.arrow_back,
+                  onTap: context.pop,
+                ),
               ),
-            ],
-          ),
-          Positioned(
-            top: 16,
-            left: 16,
-            child: SafeArea(
-              bottom: false,
-              right: false,
-              child: AppIconButton(icon: Icons.arrow_back, onTap: context.pop),
             ),
-          ),
-          Positioned(
-            top: 16,
-            right: 16,
-            child: SafeArea(
-              bottom: false,
-              left: false,
-              child: AppIconButton(icon: Icons.share, onTap: () {}),
+            Positioned(
+              top: 16,
+              right: 16,
+              child: SafeArea(
+                bottom: false,
+                left: false,
+                child: AppIconButton(icon: Icons.share, onTap: () {}),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:around/features/auth/application/auth_repository.dart';
@@ -21,6 +22,9 @@ class _EventRepositoryImpl extends EventRepository {
 
   @override
   Future<Event> getEventById(String uuid) async {
+    // Artificial delay to show loading skeleton
+    await Future.delayed(.new(seconds: 2));
+
     final data = await supabase
         .from("events")
         .select("""
@@ -30,6 +34,7 @@ class _EventRepositoryImpl extends EventRepository {
         event_images ( * )
       """)
         .eq("id", uuid)
+        .order("order", referencedTable: "event_images")
         .single();
 
     return .fromJson(data);

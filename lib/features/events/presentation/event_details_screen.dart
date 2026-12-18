@@ -22,6 +22,8 @@ import 'package:share_plus/share_plus.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../l10n/app_localizations.dart';
+
 class EventDetailsScreen extends ConsumerStatefulWidget {
   final String id;
 
@@ -132,7 +134,7 @@ Happening At ${event.venue.name} • ${event.venue.city.name}
   Widget build(BuildContext context) {
     final query = ref.watch(eventProvider(widget.id));
     final theme = Theme.of(context);
-    print(offset);
+    final intl = AppLocalizations.of(context)!;
 
     if (query.hasError) {
       return Scaffold(body: Center(child: Text(query.error.toString())));
@@ -290,7 +292,7 @@ Happening At ${event.venue.name} • ${event.venue.city.name}
                                 spacing: 8,
                                 children: [
                                   Text(
-                                    "About this event",
+                                    intl.event_description_label,
                                     style: theme.textTheme.labelSmall?.copyWith(
                                       color: theme.colorScheme.onSurfaceVariant,
                                     ),
@@ -306,7 +308,7 @@ Happening At ${event.venue.name} • ${event.venue.city.name}
                                 spacing: 8,
                                 children: [
                                   Text(
-                                    "Venue",
+                                    intl.venue_form_section_title,
                                     style: theme.textTheme.labelSmall?.copyWith(
                                       color: theme.colorScheme.onSurfaceVariant,
                                     ),
@@ -358,9 +360,9 @@ Happening At ${event.venue.name} • ${event.venue.city.name}
                           Column(
                             crossAxisAlignment: .start,
                             children: [
-                              Text("Price", style: theme.textTheme.labelSmall),
+                              Text(intl.price_label, style: theme.textTheme.labelSmall),
                               Text(
-                                event.price == 0 ? "Free" : "${event.price} DH",
+                                event.price == 0 ? intl.free : "${event.price} DH",
                                 style: theme.textTheme.headlineSmall?.copyWith(
                                   color: theme.colorScheme.primary,
                                   fontWeight: .w900,
@@ -376,7 +378,7 @@ Happening At ${event.venue.name} • ${event.venue.city.name}
                             child: Row(
                               spacing: 8,
                               children: [
-                                Text("Visit Website"),
+                                Text(intl.visit_website_label),
                                 Icon(Icons.open_in_new_sharp),
                               ],
                             ),

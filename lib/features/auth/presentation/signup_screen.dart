@@ -8,6 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../l10n/app_localizations.dart';
+
 class SignUpScreen extends ConsumerWidget {
   final TextEditingController firstNameController = TextEditingController();
   final TextEditingController lastNameController = TextEditingController();
@@ -18,26 +20,28 @@ class SignUpScreen extends ConsumerWidget {
   SignUpScreen({super.key});
 
   Future<void> onSignUp(BuildContext context, WidgetRef ref) async {
+    final intl = AppLocalizations.of(context)!;
+
     if (firstNameController.text.trim().isEmpty ||
         lastNameController.text.trim().isEmpty) {
-      showSnackBarError(context, "First and last name are required");
+      showSnackBarError(context, intl.names_required);
       return;
     }
 
     // NOTE: Lazy to do regex validation
     if (emailController.text.trim().isEmpty ||
         !emailController.text.contains("@")) {
-      showSnackBarError(context, "E-mail is required");
+      showSnackBarError(context, intl.email_required);
       return;
     }
 
     if (passwordController.text.length < 8) {
-      showSnackBarError(context, "Password must at least be 8 characters long");
+      showSnackBarError(context, intl.password_short);
       return;
     }
 
     if (passwordController.text != repeatController.text) {
-      showSnackBarError(context, "Passwords do not match");
+      showSnackBarError(context, intl.password_not_matching);
       return;
     }
 
@@ -57,7 +61,7 @@ class SignUpScreen extends ConsumerWidget {
         context.go("/");
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('Signed up successfully'),
+            content: Text(intl.sign_up_successful),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -73,6 +77,7 @@ class SignUpScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final signUpState = ref.watch(signUpMutation);
+    final intl = AppLocalizations.of(context)!;
 
     return Scaffold(
       body: SafeArea(
@@ -100,13 +105,13 @@ class SignUpScreen extends ConsumerWidget {
                     ),
                     Container(height: 8),
                     Text(
-                      "Sign up",
+                      intl.signup_screen_title,
                       style: theme.textTheme.headlineLarge?.copyWith(),
                     ),
                     Opacity(
                       opacity: 0.66,
                       child: Text(
-                        "Enter your information to create a new account",
+                        intl.signup_screen_description,
                         style: TextStyle(fontStyle: .italic),
                       ),
                     ),
@@ -124,7 +129,7 @@ class SignUpScreen extends ConsumerWidget {
                             spacing: 8,
                             children: [
                               Text(
-                                "First name",
+                                intl.first_name_label,
                                 style: theme.textTheme.labelLarge?.copyWith(
                                   height: 1,
                                 ),
@@ -144,7 +149,7 @@ class SignUpScreen extends ConsumerWidget {
                             spacing: 8,
                             children: [
                               Text(
-                                "last name",
+                                intl.last_name_label,
                                 style: theme.textTheme.labelLarge?.copyWith(
                                   height: 1,
                                 ),
@@ -164,7 +169,7 @@ class SignUpScreen extends ConsumerWidget {
                       spacing: 8,
                       children: [
                         Text(
-                          "E-mail",
+                          intl.email_label,
                           style: theme.textTheme.labelLarge?.copyWith(
                             height: 1,
                           ),
@@ -185,7 +190,7 @@ class SignUpScreen extends ConsumerWidget {
                       spacing: 8,
                       children: [
                         Text(
-                          "Password",
+                          intl.password_label,
                           style: theme.textTheme.labelLarge?.copyWith(
                             height: 1,
                           ),
@@ -196,7 +201,7 @@ class SignUpScreen extends ConsumerWidget {
                           obscureText: true,
                           obscuringCharacter: "•",
                           decoration: InputDecoration(
-                            hintText: "Your password",
+                            hintText: intl.password_field_placeholder,
                             suffixIcon: Icon(Icons.password),
                           ),
                         ),
@@ -208,7 +213,7 @@ class SignUpScreen extends ConsumerWidget {
                       spacing: 8,
                       children: [
                         Text(
-                          "Repeat Password",
+                          intl.repeat_password_label,
                           style: theme.textTheme.labelLarge?.copyWith(
                             height: 1,
                           ),
@@ -219,14 +224,14 @@ class SignUpScreen extends ConsumerWidget {
                           obscureText: true,
                           obscuringCharacter: "•",
                           decoration: InputDecoration(
-                            hintText: "Repeat your password",
+                            hintText: intl.repeat_password_placeholder,
                             suffixIcon: Icon(Icons.replay),
                           ),
                         ),
                       ],
                     ),
                     if (signUpState is MutationError)
-                      Text("Failed to sign in: ${signUpState.error}"),
+                      Text("${intl.signup_failed}: ${signUpState.error}"),
                   ],
                 ),
                 Column(
@@ -238,7 +243,7 @@ class SignUpScreen extends ConsumerWidget {
                       children: [
                         Opacity(
                           opacity: 0.66,
-                          child: Text("Already registered?"),
+                          child: Text(intl.already_registered),
                         ),
                         Material(
                           child: InkWell(
@@ -250,7 +255,7 @@ class SignUpScreen extends ConsumerWidget {
                                 vertical: 4,
                               ),
                               child: Text(
-                                "Log in",
+                                intl.sign_in,
                                 style: TextStyle(
                                   color: theme.colorScheme.primary,
                                   fontStyle: .italic,
@@ -279,7 +284,7 @@ class SignUpScreen extends ConsumerWidget {
                             child: CircularProgressIndicator(),
                           ),
                           _ => Text(
-                            "Sign up",
+                            intl.sign_up_button_label,
                             style: theme.textTheme.labelLarge?.copyWith(
                               fontSize: 16,
                               color: theme.colorScheme.onPrimary,

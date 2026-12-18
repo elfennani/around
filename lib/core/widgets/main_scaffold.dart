@@ -1,6 +1,8 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/app_localizations.dart';
+
 class MainScaffold extends StatelessWidget {
   const MainScaffold({super.key, required this.navigationShell});
 
@@ -8,6 +10,8 @@ class MainScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final intl = AppLocalizations.of(context)!;
+
     return Scaffold(
       body: navigationShell,
       bottomNavigationBar: BottomNavigationBar(
@@ -27,18 +31,18 @@ class MainScaffold extends StatelessWidget {
           BottomNavigationBarItem(
             icon: Icon(Icons.explore_outlined),
             activeIcon: Icon(Icons.explore),
-            label: "Discover",
+            label: intl.discover,
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.bookmarks_outlined),
             activeIcon: Icon(Icons.bookmarks_sharp),
-            label: "Saved",
+            label: intl.saved,
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.person_sharp),
-            label: "Profile",
+            label: intl.profile,
           ),
-          BottomNavigationBarItem(icon: Icon(Icons.add), label: "Create"),
+          BottomNavigationBarItem(icon: Icon(Icons.add), label: intl.create),
         ],
       ),
     );

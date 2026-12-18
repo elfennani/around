@@ -4,6 +4,8 @@ import 'package:around/shared/models/category.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../../l10n/app_localizations.dart';
+
 class CategoryDropdown extends ConsumerWidget {
   const CategoryDropdown({super.key, this.onChange, this.initialState});
 
@@ -14,9 +16,10 @@ class CategoryDropdown extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final categoriesState = ref.watch(categoriesProvider);
     final theme = Theme.of(context);
+    final intl = AppLocalizations.of(context)!;
 
     return DropdownButtonFormField<String>(
-      decoration: const InputDecoration(hintText: 'Select category'),
+      decoration: InputDecoration(hintText: intl.category_dropdown_placeholder),
       style: theme.textTheme.bodyMedium,
       enabled: categoriesState.hasValue,
       initialValue: initialState?.slug,

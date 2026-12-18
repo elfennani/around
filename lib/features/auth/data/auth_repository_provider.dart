@@ -7,7 +7,6 @@ class _AuthRepositoryImpl extends AuthRepository {
 
   @override
   Future<void> signIn(String email, String password) async {
-    print("Logging in with $email");
     final AuthResponse res = await supabase.auth.signInWithPassword(
       email: email,
       password: password,

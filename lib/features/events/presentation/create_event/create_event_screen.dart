@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../l10n/app_localizations.dart';
 import 'widgets/form_section.dart';
 import 'widgets/venue_form_section.dart';
 
@@ -20,35 +21,36 @@ class CreateEventScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(createEventViewModelProvider);
+    final intl = AppLocalizations.of(context)!;
 
     return switch (state) {
       CreateEventStateForm() => CreateEventForm(),
       CreateEventStateUnauthenticated() => LoggedOutScreen(),
       CreateEventStateUploading(progress: final p, total: final t) =>
         CreateEventStatusScreen(
-          status: "Uploading images... $p/$t",
+          status: "${intl.uploading_images_status} $p/$t",
           icon: Icons.file_upload_outlined,
         ),
       CreateEventStateSaving() => CreateEventStatusScreen(
-        status: "Saving Event...",
+        status: intl.saving_event_status,
       ),
       CreateEventStateSuccess() => CreateEventStatusScreen(
-        status: "Event Created Successful",
+        status: intl.event_created_success,
         icon: Icons.check,
         pulsing: false,
         action: TextButton.icon(
           onPressed: context.pop,
           icon: Icon(Icons.arrow_back),
-          label: Text("Done"),
+          label: Text(intl.done_button_label),
         ),
       ),
       CreateEventStateError(error: final err) => CreateEventStatusScreen(
-        status: "Failed to upload event: $err",
+        status: "${intl.failed_status}: $err",
         pulsing: false,
         action: TextButton.icon(
           onPressed: context.pop,
           icon: Icon(Icons.arrow_back),
-          label: Text("Done"),
+          label: Text(intl.done_button_label),
         ),
       ),
     };
@@ -103,6 +105,8 @@ class _CreateEventStatusScreenState extends State<CreateEventStatusScreen>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final intl = AppLocalizations.of(context)!;
+
     return Scaffold(
       body: SafeArea(
         child: SizedBox(
@@ -216,40 +220,42 @@ class _CreateEventFormState extends ConsumerState<CreateEventForm> {
     });
   }
 
-  Future<void> submit() async {
+  Future<void> submit(BuildContext context) async {
+    final intl = AppLocalizations.of(context)!;
+
     if (images.isEmpty) {
-      showSnackBarError(context, "Events require at least an image");
+      showSnackBarError(context, intl.image_required);
       return;
     }
 
     if (titleController.text.trim().isEmpty) {
-      showSnackBarError(context, "Event title is required");
+      showSnackBarError(context, intl.title_required);
       return;
     }
 
     if (descriptionController.text.trim().isEmpty) {
-      showSnackBarError(context, "Event description is required");
+      showSnackBarError(context, intl.description_required);
       return;
     }
 
     if (int.tryParse(priceController.text) == null) {
-      showSnackBarError(context, "Invalid Price");
+      showSnackBarError(context, intl.invalid_price);
       return;
     }
 
     if (websiteController.text.trim().isEmpty) {
-      showSnackBarError(context, "Event website is required");
+      showSnackBarError(context, intl.website_required);
       return;
     }
 
     if (Uri.tryParse(websiteController.text.trim()) == null) {
-      showSnackBarError(context, "Invalid event website");
+      showSnackBarError(context, intl.website_invalid);
       return;
     }
 
     if (venueSelection is VenueSelectionExisting &&
         (venueSelection as VenueSelectionExisting).venue == null) {
-      showSnackBarError(context, "Event venue is required");
+      showSnackBarError(context, intl.event_venue_required);
       return;
     }
 
@@ -257,29 +263,29 @@ class _CreateEventFormState extends ConsumerState<CreateEventForm> {
       final venue = (venueSelection as VenueSelectionProposal);
 
       if (venue.city == null) {
-        showSnackBarError(context, "Venue's city is required");
+        showSnackBarError(context, intl.venue_city_required);
         return;
       }
 
       if (venue.nameController.text.trim().isEmpty) {
-        showSnackBarError(context, "Venue's name is required");
+        showSnackBarError(context, intl.venue_name_required);
         return;
       }
 
       if (venue.addressController.text.trim().isEmpty) {
-        showSnackBarError(context, "Venue's address is required");
+        showSnackBarError(context, intl.venue_address_required);
         return;
       }
 
       if (venue.latitude == null || venue.longitude == null) {
-        showSnackBarError(context, "Venue's location is required");
+        showSnackBarError(context, intl.venue_location_required);
         return;
       }
     }
 
     if (dateController.text.trim().isEmpty ||
         timeController.text.trim().isEmpty) {
-      showSnackBarError(context, "Date & time is required");
+      showSnackBarError(context, intl.date_time_required);
       return;
     }
 
@@ -301,7 +307,7 @@ class _CreateEventFormState extends ConsumerState<CreateEventForm> {
     );
 
     if (startsAt.isBefore(.now())) {
-      showSnackBarError(context, "Event cannot be in the past");
+      showSnackBarError(context, intl.date_time_past);
       return;
     }
 
@@ -322,6 +328,7 @@ class _CreateEventFormState extends ConsumerState<CreateEventForm> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final intl = AppLocalizations.of(context)!;
 
     return Scaffold(
       body: SingleChildScrollView(
@@ -349,17 +356,15 @@ class _CreateEventFormState extends ConsumerState<CreateEventForm> {
                     ),
                     Container(height: 8),
                     Text(
-                      "Create your event",
+                      intl.create_event_screen_title,
                       style: theme.textTheme.headlineLarge?.copyWith(),
                     ),
                   ],
                 ),
 
                 FormSection(
-                  title: Text("Basic information"),
-                  description: Text(
-                    ("Let's start with the basics about your event"),
-                  ),
+                  title: Text(intl.basic_info_section),
+                  description: Text((intl.basic_info_section_description)),
                   children: [
                     Column(
                       crossAxisAlignment: .stretch,
@@ -370,7 +375,7 @@ class _CreateEventFormState extends ConsumerState<CreateEventForm> {
                           crossAxisAlignment: .center,
                           children: [
                             Text(
-                              "Photos",
+                              intl.photos_label,
                               style: theme.textTheme.labelLarge?.copyWith(
                                 height: 1,
                               ),
@@ -417,7 +422,7 @@ class _CreateEventFormState extends ConsumerState<CreateEventForm> {
                                             color: theme.colorScheme.onSurface,
                                           ),
                                           Text(
-                                            "Upload",
+                                            intl.upload_label,
                                             style: theme.textTheme.labelMedium
                                                 ?.copyWith(
                                                   color: theme
@@ -455,7 +460,7 @@ class _CreateEventFormState extends ConsumerState<CreateEventForm> {
                           crossAxisAlignment: .center,
                           children: [
                             Text(
-                              "Event title",
+                              intl.event_title_label,
                               style: theme.textTheme.labelLarge?.copyWith(
                                 height: 1,
                               ),
@@ -479,7 +484,7 @@ class _CreateEventFormState extends ConsumerState<CreateEventForm> {
                           maxLength: 80,
                           controller: titleController,
                           decoration: InputDecoration(
-                            hintText: "City championship",
+                            hintText: intl.event_title_placeholder,
                             counterText: "",
                           ),
                         ),
@@ -490,7 +495,7 @@ class _CreateEventFormState extends ConsumerState<CreateEventForm> {
                       spacing: 8,
                       children: [
                         Text(
-                          "Price",
+                          intl.price_label,
                           style: theme.textTheme.labelLarge?.copyWith(
                             height: 1,
                           ),
@@ -503,7 +508,7 @@ class _CreateEventFormState extends ConsumerState<CreateEventForm> {
                             decimal: false,
                           ),
                           decoration: InputDecoration(
-                            hintText: "Name your price",
+                            hintText: intl.price_placeholder,
                             suffixText: "MAD",
                           ),
                         ),
@@ -514,7 +519,7 @@ class _CreateEventFormState extends ConsumerState<CreateEventForm> {
                       spacing: 8,
                       children: [
                         Text(
-                          "Website",
+                          intl.website_label,
                           style: theme.textTheme.labelLarge?.copyWith(
                             height: 1,
                           ),
@@ -534,7 +539,7 @@ class _CreateEventFormState extends ConsumerState<CreateEventForm> {
                       spacing: 8,
                       children: [
                         Text(
-                          "Category",
+                          intl.category_label,
                           style: theme.textTheme.labelLarge?.copyWith(
                             height: 1,
                           ),
@@ -555,7 +560,7 @@ class _CreateEventFormState extends ConsumerState<CreateEventForm> {
                           crossAxisAlignment: .center,
                           children: [
                             Text(
-                              "About this event",
+                              intl.event_description_label,
                               style: theme.textTheme.labelLarge?.copyWith(
                                 height: 1,
                               ),
@@ -581,7 +586,7 @@ class _CreateEventFormState extends ConsumerState<CreateEventForm> {
                           maxLength: 500,
                           controller: descriptionController,
                           decoration: InputDecoration(
-                            hintText: "Describe your event in a few words",
+                            hintText: intl.event_description_placeholder,
                             counterText: "",
                           ),
                         ),
@@ -590,15 +595,15 @@ class _CreateEventFormState extends ConsumerState<CreateEventForm> {
                   ],
                 ),
                 FormSection(
-                  title: Text("Date & Time"),
-                  description: Text("When is your event"),
+                  title: Text(intl.date_time_section),
+                  description: Text(intl.date_time_description),
                   children: [
                     Column(
                       crossAxisAlignment: .stretch,
                       spacing: 8,
                       children: [
                         Text(
-                          "Event date",
+                          intl.date_label,
                           style: theme.textTheme.labelLarge?.copyWith(
                             height: 1,
                           ),
@@ -607,8 +612,8 @@ class _CreateEventFormState extends ConsumerState<CreateEventForm> {
                           readOnly: true,
                           controller: dateController,
                           style: theme.textTheme.bodyMedium,
-                          decoration: const InputDecoration(
-                            hintText: 'Select date',
+                          decoration: InputDecoration(
+                            hintText: intl.date_placeholder,
                             suffixIcon: Icon(Icons.calendar_today),
                           ),
                           onTap: () async {
@@ -648,7 +653,7 @@ class _CreateEventFormState extends ConsumerState<CreateEventForm> {
                       spacing: 8,
                       children: [
                         Text(
-                          "Event starting time",
+                          intl.time_label,
                           style: theme.textTheme.labelLarge?.copyWith(
                             height: 1,
                           ),
@@ -657,8 +662,8 @@ class _CreateEventFormState extends ConsumerState<CreateEventForm> {
                           readOnly: true,
                           style: theme.textTheme.bodyMedium,
                           controller: timeController,
-                          decoration: const InputDecoration(
-                            hintText: 'Select time',
+                          decoration: InputDecoration(
+                            hintText: intl.time_placeholder,
                             suffixIcon: Icon(Icons.watch_later_outlined),
                           ),
                           onTap: () async {
@@ -690,7 +695,7 @@ class _CreateEventFormState extends ConsumerState<CreateEventForm> {
                   height: 60,
                   child: FilledButton(
                     style: ButtonStyle(),
-                    onPressed: submit,
+                    onPressed: () => submit(context),
                     child: Row(
                       mainAxisAlignment: .center,
                       crossAxisAlignment: .center,
@@ -698,7 +703,7 @@ class _CreateEventFormState extends ConsumerState<CreateEventForm> {
                       children: [
                         Icon(Icons.add, size: 24),
                         Text(
-                          "Create Event",
+                          intl.create_event_button_label,
                           style: theme.textTheme.labelLarge?.copyWith(
                             fontSize: 16,
                             color: theme.colorScheme.onPrimary,

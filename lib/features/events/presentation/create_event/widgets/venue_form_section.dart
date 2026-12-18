@@ -12,6 +12,7 @@ import 'package:map_location_picker/map_location_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../../core/utils/get_static_map_url.dart';
+import '../../../../../l10n/app_localizations.dart';
 import '../../../../../shared/models/city.dart';
 import 'form_section.dart';
 
@@ -56,10 +57,11 @@ class _VenueFormSectionState extends State<VenueFormSection> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final value = widget.value;
+    final intl = AppLocalizations.of(context)!;
 
     return FormSection(
-      title: Text("Venue"),
-      description: Text("Where is your event happening"),
+      title: Text(intl.venue_form_section_title),
+      description: Text(intl.venue_form_section_description),
       children: [
         Container(
           decoration: BoxDecoration(
@@ -89,7 +91,7 @@ class _VenueFormSectionState extends State<VenueFormSection> {
                         child: Opacity(
                           opacity: value is VenueSelectionExisting ? 1 : 0.66,
                           child: Text(
-                            "Existing Venue",
+                            intl.existing_venue_tab,
                             textAlign: .center,
                             style: theme.textTheme.labelMedium,
                           ),
@@ -121,7 +123,7 @@ class _VenueFormSectionState extends State<VenueFormSection> {
                             children: [
                               Icon(Icons.add, size: 16),
                               Text(
-                                "Propose",
+                                intl.propose_venue_tab,
                                 textAlign: .center,
                                 style: theme.textTheme.labelMedium,
                               ),
@@ -195,6 +197,7 @@ class VenueProposingForm extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final intl = AppLocalizations.of(context)!;
 
     return Column(
       crossAxisAlignment: .stretch,
@@ -205,13 +208,15 @@ class VenueProposingForm extends StatelessWidget {
           spacing: 8,
           children: [
             Text(
-              "Venue name",
+              intl.venue_name_label,
               style: theme.textTheme.labelLarge?.copyWith(height: 1),
             ),
             TextFormField(
               style: theme.textTheme.bodyMedium,
               controller: value.nameController,
-              decoration: InputDecoration(hintText: "Your proposed venue name"),
+              decoration: InputDecoration(
+                hintText: intl.venue_name_placeholder,
+              ),
             ),
           ],
         ),
@@ -220,13 +225,15 @@ class VenueProposingForm extends StatelessWidget {
           spacing: 8,
           children: [
             Text(
-              "Address",
+              intl.address_label,
               style: theme.textTheme.labelLarge?.copyWith(height: 1),
             ),
             TextFormField(
               style: theme.textTheme.bodyMedium,
               controller: value.addressController,
-              decoration: InputDecoration(hintText: "Your proposed venue name"),
+              decoration: InputDecoration(
+                hintText: intl.venue_address_placeholder,
+              ),
             ),
           ],
         ),
@@ -236,7 +243,7 @@ class VenueProposingForm extends StatelessWidget {
           spacing: 8,
           children: [
             Text(
-              "City",
+              intl.city_label,
               style: theme.textTheme.labelLarge?.copyWith(height: 1),
             ),
             CityDropdown(
@@ -250,7 +257,7 @@ class VenueProposingForm extends StatelessWidget {
           spacing: 8,
           children: [
             Text(
-              "Location",
+              intl.location,
               style: theme.textTheme.labelLarge?.copyWith(height: 1),
             ),
             AspectRatio(
@@ -280,7 +287,7 @@ class VenueProposingForm extends StatelessWidget {
                               color: theme.colorScheme.onSurface,
                             ),
                             Text(
-                              "Choose Location",
+                              intl.choose_location,
                               style: theme.textTheme.labelMedium?.copyWith(
                                 color: theme.colorScheme.onSurface,
                               ),
@@ -311,8 +318,7 @@ class VenueSelectExisting extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final venuesState = ref.watch(venuesProvider);
-
-    print(value.venue.toString());
+    final intl = AppLocalizations.of(context)!;
 
     return Column(
       crossAxisAlignment: .stretch,
@@ -323,7 +329,7 @@ class VenueSelectExisting extends ConsumerWidget {
           spacing: 8,
           children: [
             Text(
-              "City",
+              intl.city_label,
               style: theme.textTheme.labelLarge?.copyWith(height: 1),
             ),
             CityDropdown(
@@ -339,12 +345,14 @@ class VenueSelectExisting extends ConsumerWidget {
           spacing: 8,
           children: [
             Text(
-              "Venue",
+              intl.venue_form_section_title,
               style: theme.textTheme.labelLarge?.copyWith(height: 1),
             ),
             DropdownButtonFormField<int>(
               decoration: InputDecoration(
-                hintText: venuesState.isLoading ? "Loading..." : 'Select venue',
+                hintText: venuesState.isLoading
+                    ? intl.loading
+                    : intl.select_venue_placeholder,
               ),
               style: theme.textTheme.bodyMedium,
               initialValue: value.venue?.id,

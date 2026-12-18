@@ -1,4 +1,5 @@
 import 'dart:math';
+
 import 'package:around/features/profile/application/proflle_state.dart';
 import 'package:around/features/profile/data/log_out_mutation.dart';
 import 'package:around/features/profile/data/profile_provider.dart';
@@ -9,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/logged_out_screen.dart';
+import '../../../l10n/app_localizations.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -23,6 +25,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Widget buildLogOutButton(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final logOutState = ref.watch(logOutMutation);
+    final intl = AppLocalizations.of(context)!;
 
     return Material(
       child: InkWell(
@@ -46,7 +49,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ),
                     )
                   : Icon(Icons.logout_sharp, color: theme.colorScheme.error),
-              Text("Log out", style: TextStyle(color: theme.colorScheme.error)),
+              Text(
+                intl.logout,
+                style: TextStyle(color: theme.colorScheme.error),
+              ),
             ],
           ),
         ),
@@ -59,6 +65,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final theme = Theme.of(context);
     final query = ref.watch(profileProvider);
     final updateAvatarState = ref.watch(updateAvatarMutation);
+    final intl = AppLocalizations.of(context)!;
 
     if (query.isLoading && !query.hasValue) {
       return Scaffold(body: Center(child: CircularProgressIndicator()));
@@ -68,7 +75,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       return Scaffold(
         body: Padding(
           padding: const EdgeInsets.all(24.0),
-          child: Center(child: Text("Error: ${query.error}")),
+          child: Center(child: Text("${intl.error}: ${query.error}")),
         ),
       );
     }

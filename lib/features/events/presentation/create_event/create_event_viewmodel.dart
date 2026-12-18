@@ -39,19 +39,15 @@ class CreateEventViewModel extends Notifier<CreateEventState> {
     required DateTime startsAt,
     required VenueSelection venueSelection,
   }) async {
-    print("submitting");
     try {
       final uploadState = CreateEventStateUploading(
         progress: 0,
         total: imagesData.length,
       );
-      print("Setting State");
       state = uploadState;
-      print("State set");
       List<String> uploaded = [];
 
       for (final image in imagesData.asMap().entries) {
-        print("Uploading image ${image.key}/${imagesData.length}");
         uploaded.add(await repo.uploadEventImage(image.value));
         state = uploadState.copyWith(progress: image.key + 1);
       }

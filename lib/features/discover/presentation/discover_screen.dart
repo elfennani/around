@@ -8,6 +8,7 @@ import 'package:around/features/discover/application/models/time_filter.dart';
 import 'package:around/features/discover/presentation/discover_view_model.dart';
 import 'package:around/features/events/data/cities_provider.dart';
 import 'package:around/features/events/presentation/create_event/widgets/category_dropdown.dart';
+import 'package:around/l10n/app_localizations.dart';
 import 'package:around/shared/models/basic_event.dart';
 import 'package:around/shared/models/category.dart';
 import 'package:around/shared/models/city.dart';
@@ -50,6 +51,8 @@ class __OtherFiltersSheetState extends ConsumerState<_OtherFiltersSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final intl = AppLocalizations.of(context)!;
+
     final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 24.0, horizontal: 24),
@@ -63,7 +66,10 @@ class __OtherFiltersSheetState extends ConsumerState<_OtherFiltersSheet> {
             mainAxisSize: MainAxisSize.min,
             spacing: 8,
             children: [
-              Text("Filters", style: Theme.of(context).textTheme.labelMedium),
+              Text(
+                intl.filters,
+                style: Theme.of(context).textTheme.labelMedium,
+              ),
               Divider(
                 color: Theme.of(context).colorScheme.outline
                     .withValues(alpha: 0.5),
@@ -79,7 +85,7 @@ class __OtherFiltersSheetState extends ConsumerState<_OtherFiltersSheet> {
                 mainAxisAlignment: .spaceBetween,
                 children: [
                   Text(
-                    "Category",
+                    intl.category_label,
                     style: theme.textTheme.labelLarge?.copyWith(height: 1),
                   ),
                   InkWell(
@@ -94,7 +100,7 @@ class __OtherFiltersSheetState extends ConsumerState<_OtherFiltersSheet> {
                         vertical: 6,
                       ),
                       child: Text(
-                        "Remove",
+                        intl.remove_category_filter,
                         style: theme.textTheme.labelMedium?.copyWith(
                           height: 1,
                           color: theme.colorScheme.primary,
@@ -127,7 +133,7 @@ class __OtherFiltersSheetState extends ConsumerState<_OtherFiltersSheet> {
                 },
               ),
               Text(
-                "Free events only",
+                intl.free_events_label,
                 style: theme.textTheme.labelLarge?.copyWith(height: 1),
               ),
             ],
@@ -149,7 +155,7 @@ class __OtherFiltersSheetState extends ConsumerState<_OtherFiltersSheet> {
                 children: [
                   Icon(Icons.check, size: 16),
                   Text(
-                    "Confirm Filters",
+                    intl.confirm_filters,
                     style: theme.textTheme.labelLarge?.copyWith(
                       fontSize: 14,
                       color: theme.colorScheme.onPrimary,
@@ -172,6 +178,7 @@ class _CitySelectorSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final citiesState = ref.watch(citiesProvider);
+    final intl = AppLocalizations.of(context)!;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 24.0, horizontal: 12),
@@ -186,7 +193,10 @@ class _CitySelectorSheet extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: 8,
               children: [
-                Text("City", style: Theme.of(context).textTheme.labelMedium),
+                Text(
+                  intl.city_label,
+                  style: Theme.of(context).textTheme.labelMedium,
+                ),
                 Divider(
                   color: Theme.of(context).colorScheme.outline
                       .withValues(alpha: 0.5),
@@ -209,7 +219,10 @@ class _CitySelectorSheet extends ConsumerWidget {
                 ref.read(discoverViewModelProvider.notifier).setCity(null);
                 Navigator.pop(context);
               },
-              child: SizedBox(width: .infinity, child: Text("Morocco")),
+              child: SizedBox(
+                width: .infinity,
+                child: Text(intl.morocco_label),
+              ),
             ),
 
           for (final city in citiesState.value ?? <City>[])
@@ -247,11 +260,14 @@ class DiscoverScreen extends ConsumerWidget {
     );
   }
 
-  Widget buildContent(WidgetRef ref) {
+  Widget buildContent(BuildContext context, WidgetRef ref) {
     final state = ref.watch(discoverViewModelProvider);
+    final intl = AppLocalizations.of(context)!;
 
     if (state.isError) {
-      return Center(child: Text('Error loading events: ${state.error}'));
+      return Center(
+        child: Text('${intl.events_loading_error}: ${state.error}'),
+      );
     } else {
       final events = state.isLoading ? BasicEvent.samples : state.events;
 
@@ -333,6 +349,8 @@ class DiscoverScreen extends ConsumerWidget {
   }
 
   void onShowTimeFilterBottomSheet(BuildContext context, WidgetRef ref) {
+    final intl = AppLocalizations.of(context)!;
+
     showModalBottomSheet(
       context: context,
       backgroundColor: Theme.of(context).colorScheme.surface,
@@ -351,7 +369,7 @@ class DiscoverScreen extends ConsumerWidget {
                   spacing: 8,
                   children: [
                     Text(
-                      "Time range",
+                      intl.time_range,
                       style: Theme.of(context).textTheme.labelMedium,
                     ),
                     Divider(
@@ -372,7 +390,7 @@ class DiscoverScreen extends ConsumerWidget {
                   },
                   child: SizedBox(
                     width: .infinity,
-                    child: Text(timeFilter.label),
+                    child: Text(timeFilter.label(context)),
                   ),
                 ),
             ],
@@ -386,6 +404,7 @@ class DiscoverScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final state = ref.watch(discoverViewModelProvider);
+    final intl = AppLocalizations.of(context)!;
 
     return Scaffold(
       body: SafeArea(
@@ -405,7 +424,7 @@ class DiscoverScreen extends ConsumerWidget {
                     crossAxisAlignment: .center,
                     children: [
                       Text(
-                        "Location",
+                        intl.location,
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
@@ -424,8 +443,8 @@ class DiscoverScreen extends ConsumerWidget {
                           ),
                           Text(
                             state.city == null
-                                ? "Morocco"
-                                : "${state.city!.name.capitalize()}, Morocco",
+                                ? intl.morocco_label
+                                : "${state.city!.name.capitalize()}, ${intl.morocco_label}",
                             style: theme.textTheme.titleSmall?.copyWith(
                               color: theme.colorScheme.primary,
                             ),
@@ -467,7 +486,7 @@ class DiscoverScreen extends ConsumerWidget {
                           prefixIconConstraints: BoxConstraints.tight(
                             .new(40, 24),
                           ),
-                          hintText: "Search...",
+                          hintText: intl.search_field_placeholder,
                           contentPadding: .symmetric(vertical: 14),
                           hintStyle: theme.textTheme.bodyMedium?.copyWith(
                             height: 1,
@@ -542,7 +561,7 @@ class DiscoverScreen extends ConsumerWidget {
                         children: [
                           Icon(Icons.calendar_month, size: 16),
                           Text(
-                            state.timeFilter.label,
+                            state.timeFilter.label(context),
                             style: theme.textTheme.labelMedium,
                           ),
                           Icon(Icons.keyboard_arrow_down, size: 16),
@@ -561,7 +580,7 @@ class DiscoverScreen extends ConsumerWidget {
               ),
             ),
 
-            Expanded(child: buildContent(ref)),
+            Expanded(child: buildContent(context, ref)),
           ],
         ),
       ),

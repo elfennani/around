@@ -1,3 +1,4 @@
+import 'package:around/l10n/app_localizations.dart';
 import 'package:around/shared/models/basic_event.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,6 +23,7 @@ class EventListItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isFree = event.price == 0;
+    final intl = AppLocalizations.of(context)!;
 
     return InkWell(
       onTap: onTap,
@@ -104,7 +106,7 @@ class EventListItem extends StatelessWidget {
                       ),
                       Spacer(),
                       Text(
-                        isFree ? "Free" : "${event.price} DH",
+                        isFree ? intl.free : "${event.price} DH",
                         style: theme.textTheme.titleMedium?.copyWith(
                           color: theme.colorScheme.primary,
                           fontWeight: .bold,

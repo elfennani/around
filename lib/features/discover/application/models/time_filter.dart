@@ -1,4 +1,7 @@
+import 'package:flutter/cupertino.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../../l10n/app_localizations.dart';
 
 enum TimeFilter { today, week, month, all }
 
@@ -10,12 +13,16 @@ extension TimeFilterExtension on TimeFilter {
     TimeFilter.all => "all",
   };
 
-  String get label => switch (this) {
-    TimeFilter.today => "In 24 hours",
-    TimeFilter.week => "In 7 days",
-    TimeFilter.month => "In the next month",
-    TimeFilter.all => "All Upcoming",
-  };
+  String label(BuildContext context) {
+    final intl = AppLocalizations.of(context)!;
+
+    return switch (this) {
+      TimeFilter.today => intl.in_24_hours,
+      TimeFilter.week => intl.in_7_days,
+      TimeFilter.month => intl.in_next_month,
+      TimeFilter.all => intl.all_time,
+    };
+  }
 
   Duration get duration => switch (this) {
     TimeFilter.today => Duration(days: 1),

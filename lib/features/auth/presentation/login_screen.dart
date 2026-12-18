@@ -8,6 +8,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../l10n/app_localizations.dart';
+
 class LoginScreen extends ConsumerWidget {
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
@@ -15,18 +17,20 @@ class LoginScreen extends ConsumerWidget {
   LoginScreen({super.key});
 
   Future<void> onLogin(BuildContext context, WidgetRef ref) async {
+    final intl = AppLocalizations.of(context)!;
+
     if (emailController.text.trim().isEmpty) {
-      showSnackBarError(context, "E-mail is required");
+      showSnackBarError(context, intl.email_required);
       return;
     }
 
     if (!emailController.text.contains("@")) {
-      showSnackBarError(context, "E-mail is invalid");
+      showSnackBarError(context, intl.email_required);
       return;
     }
 
     if (passwordController.text.trim().isEmpty) {
-      showSnackBarError(context, "Password is required");
+      showSnackBarError(context, intl.password_required);
       return;
     }
 
@@ -41,7 +45,7 @@ class LoginScreen extends ConsumerWidget {
         context.go("/");
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('Logged in successfully'),
+            content: Text(intl.login_successful),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -57,6 +61,7 @@ class LoginScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final loginState = ref.watch(loginMutation);
+    final intl = AppLocalizations.of(context)!;
 
     return Scaffold(
       body: SafeArea(
@@ -84,13 +89,13 @@ class LoginScreen extends ConsumerWidget {
                     ),
                     Container(height: 8),
                     Text(
-                      "Login",
+                      intl.login_screen_title,
                       style: theme.textTheme.headlineLarge?.copyWith(),
                     ),
                     Opacity(
                       opacity: 0.66,
                       child: Text(
-                        "Enter you credentials to access your acccount",
+                        intl.login_screen_description,
                         style: TextStyle(fontStyle: .italic),
                       ),
                     ),
@@ -104,7 +109,7 @@ class LoginScreen extends ConsumerWidget {
                       spacing: 8,
                       children: [
                         Text(
-                          "E-mail",
+                          intl.email_label,
                           style: theme.textTheme.labelLarge?.copyWith(
                             height: 1,
                           ),
@@ -125,7 +130,7 @@ class LoginScreen extends ConsumerWidget {
                       spacing: 8,
                       children: [
                         Text(
-                          "Password",
+                          intl.password_label,
                           style: theme.textTheme.labelLarge?.copyWith(
                             height: 1,
                           ),
@@ -136,7 +141,7 @@ class LoginScreen extends ConsumerWidget {
                           obscureText: true,
                           obscuringCharacter: "•",
                           decoration: InputDecoration(
-                            hintText: "Your password",
+                            hintText: intl.password_field_placeholder,
                             suffixIcon: Icon(Icons.password),
                           ),
                         ),
@@ -144,7 +149,7 @@ class LoginScreen extends ConsumerWidget {
                     ),
 
                     if (loginState is MutationError)
-                      Text("Failed to sign in: ${loginState.error}"),
+                      Text("${intl.sign_in_failed}: ${loginState.error}"),
                   ],
                 ),
                 Column(
@@ -154,7 +159,10 @@ class LoginScreen extends ConsumerWidget {
                       mainAxisAlignment: .center,
                       spacing: 4,
                       children: [
-                        Opacity(opacity: 0.66, child: Text("Not registered?")),
+                        Opacity(
+                          opacity: 0.66,
+                          child: Text(intl.not_registered),
+                        ),
                         Material(
                           child: InkWell(
                             onTap: () =>
@@ -166,7 +174,7 @@ class LoginScreen extends ConsumerWidget {
                                 vertical: 4,
                               ),
                               child: Text(
-                                "Sign up",
+                                intl.sign_up_button_label,
                                 style: TextStyle(
                                   color: theme.colorScheme.primary,
                                   fontStyle: .italic,
@@ -195,7 +203,7 @@ class LoginScreen extends ConsumerWidget {
                             child: CircularProgressIndicator(),
                           ),
                           _ => Text(
-                            "Sign in",
+                            intl.sign_in,
                             style: theme.textTheme.labelLarge?.copyWith(
                               fontSize: 16,
                               color: theme.colorScheme.onPrimary,

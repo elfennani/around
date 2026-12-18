@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/event_card.dart';
+import '../../../l10n/app_localizations.dart';
 import '../data/save_event_mutation.dart';
 
 class SavedScreen extends ConsumerWidget {
@@ -15,6 +16,7 @@ class SavedScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final query = ref.watch(savedScreenStateProvider);
+    final intl = AppLocalizations.of(context)!;
 
     if (query.isLoading) {
       return Scaffold(body: Center(child: CircularProgressIndicator()));
@@ -49,13 +51,13 @@ class SavedScreen extends ConsumerWidget {
                 children: [
                   Container(height: 8),
                   Text(
-                    "Saved Events",
+                    intl.saved_screen_title,
                     style: theme.textTheme.headlineLarge?.copyWith(),
                   ),
                   Opacity(
                     opacity: 0.66,
                     child: Text(
-                      "Keep track of the events you’ve saved and easily find them whenever you’re ready to attend.",
+                      intl.saved_screen_description,
                       style: TextStyle(fontStyle: .italic),
                     ),
                   ),

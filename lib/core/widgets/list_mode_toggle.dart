@@ -22,7 +22,7 @@ class _ListModeToggleItem extends StatelessWidget {
       decoration: BoxDecoration(
         color: !active
             ? theme.colorScheme.surfaceContainer
-            : theme.colorScheme.surfaceContainerLowest,
+            : theme.colorScheme.surface,
 
         borderRadius: BorderRadius.circular(999),
 

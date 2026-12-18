@@ -11,6 +11,7 @@ class MyApp extends StatelessWidget {
       title: 'Around',
       theme: lightTheme,
       darkTheme: darkTheme,
+      themeMode: .system,
       routerConfig: router,
     );
   }

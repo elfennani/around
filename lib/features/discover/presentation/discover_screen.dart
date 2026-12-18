@@ -8,12 +8,14 @@ import 'package:around/features/discover/application/models/time_filter.dart';
 import 'package:around/features/discover/presentation/discover_view_model.dart';
 import 'package:around/features/events/data/cities_provider.dart';
 import 'package:around/features/events/presentation/create_event/widgets/category_dropdown.dart';
+import 'package:around/shared/models/basic_event.dart';
 import 'package:around/shared/models/category.dart';
 import 'package:around/shared/models/city.dart';
 import 'package:flutter_debouncer/flutter_debouncer.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../saved/application/saved_screen_state.dart';
 import '../../saved/data/save_event_mutation.dart';
@@ -250,66 +252,66 @@ class DiscoverScreen extends ConsumerWidget {
 
     if (state.isError) {
       return Center(child: Text('Error loading events: ${state.error}'));
-    } else if (state.isLoading) {
-      return Center(child: CircularProgressIndicator());
     } else {
-      final events = state.events;
+      final events = state.isLoading ? BasicEvent.samples : state.events;
 
-      return ListView.separated(
-        separatorBuilder: (_, _) =>
-            SizedBox(height: state.listMode == .card ? 16 : 0),
-        itemCount: events.length,
-        padding: EdgeInsets.symmetric(
-          vertical: state.listMode == .card ? 16 : 8,
-          horizontal: state.listMode == .card ? 16 : 0,
-        ),
-        itemBuilder: (context, index) {
-          final event = events[index];
-          final saveEventMutationById = saveEventMutation(event.id);
-          final saveEventState = ref.watch(saveEventMutationById);
-          final savedScreenState = ref.watch(savedScreenStateProvider);
+      return Skeletonizer(
+        enabled: state.isLoading,
+        child: ListView.separated(
+          separatorBuilder: (_, _) =>
+              SizedBox(height: state.listMode == .card ? 16 : 0),
+          itemCount: events.length,
+          padding: EdgeInsets.symmetric(
+            vertical: state.listMode == .card ? 16 : 8,
+            horizontal: state.listMode == .card ? 16 : 0,
+          ),
+          itemBuilder: (context, index) {
+            final event = events[index];
+            final saveEventMutationById = saveEventMutation(event.id);
+            final saveEventState = ref.watch(saveEventMutationById);
+            final savedScreenState = ref.watch(savedScreenStateProvider);
 
-          final isSaved =
-              savedScreenState.hasValue &&
-              savedScreenState.requireValue is SavedScreenSuccess &&
-              (savedScreenState.requireValue as SavedScreenSuccess).events.any(
-                (ev) => ev.id == event.id,
+            final isSaved =
+                savedScreenState.hasValue &&
+                savedScreenState.requireValue is SavedScreenSuccess &&
+                (savedScreenState.requireValue as SavedScreenSuccess).events
+                    .any((ev) => ev.id == event.id);
+
+            final isPending =
+                !savedScreenState.hasValue ||
+                savedScreenState.requireValue is SavedScreenNotAuthenticated ||
+                saveEventState.isPending ||
+                savedScreenState.isRefreshing;
+
+            if (state.listMode == .card) {
+              return EventCard(
+                event: event,
+                onTap: () => context.push("/event/${event.id}"),
+                saved: isSaved,
+                onSave: isPending
+                    ? null
+                    : () => saveEventMutationById.run(
+                        ref,
+                        (tx) async =>
+                            await saveEventTransaction(tx, ref, event.id),
+                      ),
               );
-
-          final isPending =
-              !savedScreenState.hasValue ||
-              savedScreenState.requireValue is SavedScreenNotAuthenticated ||
-              saveEventState.isPending ||
-              savedScreenState.isRefreshing;
-
-          if (state.listMode == .card) {
-            return EventCard(
-              event: event,
-              onTap: () => context.push("/event/${event.id}"),
-              saved: isSaved,
-              onSave: isPending
-                  ? null
-                  : () => saveEventMutationById.run(
-                      ref,
-                      (tx) async =>
-                          await saveEventTransaction(tx, ref, event.id),
-                    ),
-            );
-          } else {
-            return EventListItem(
-              event: event,
-              onTap: () => context.push("/event/${event.id}"),
-              saved: isSaved,
-              onSave: isPending
-                  ? null
-                  : () => saveEventMutationById.run(
-                      ref,
-                      (tx) async =>
-                          await saveEventTransaction(tx, ref, event.id),
-                    ),
-            );
-          }
-        },
+            } else {
+              return EventListItem(
+                event: event,
+                onTap: () => context.push("/event/${event.id}"),
+                saved: isSaved,
+                onSave: isPending
+                    ? null
+                    : () => saveEventMutationById.run(
+                        ref,
+                        (tx) async =>
+                            await saveEventTransaction(tx, ref, event.id),
+                      ),
+              );
+            }
+          },
+        ),
       );
     }
   }

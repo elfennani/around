@@ -28,4 +28,32 @@ class BasicEvent {
       thumbnail: images[0]["image_url"],
     );
   }
+
+  // Used for skeleton loading
+  static final samples = [
+    BasicEvent(
+      id: "event-1",
+      title: "Oujda Music Festival",
+      startsAt: DateTime.now().add(const Duration(days: 2)),
+      category: "Music",
+      price: 150,
+      thumbnail: "https://picsum.photos/200/300",
+    ),
+    BasicEvent(
+      id: "event-2",
+      title: "Moroccan Street Food Festival",
+      startsAt: DateTime.now().add(const Duration(days: 5)),
+      category: "Food",
+      price: 50,
+      thumbnail: "https://picsum.photos/200/300",
+    ),
+    BasicEvent(
+      id: "event-3",
+      title: "Oujda 5K Charity Run",
+      startsAt: DateTime.now().add(const Duration(days: 10)),
+      category: "Sports",
+      price: 30,
+      thumbnail: "https://picsum.photos/200/300",
+    ),
+  ];
 }

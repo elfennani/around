@@ -31,87 +31,116 @@ final darkColorScheme = ColorScheme.fromSeed(
   onPrimaryContainer: onPrimaryContainerDark,
 );
 
-final textTheme = TextTheme(
-  headlineLarge: GoogleFonts.googleSansFlex(
-    letterSpacing: 1,
-    fontWeight: .w600,
-  ),
-  headlineMedium: GoogleFonts.googleSansFlex(
-    letterSpacing: 1,
-    fontWeight: .w600,
-  ),
-  headlineSmall: GoogleFonts.googleSansFlex(
-    letterSpacing: 1,
-    fontWeight: .w600,
-  ),
-  displayLarge: GoogleFonts.googleSansFlex(),
-  displayMedium: GoogleFonts.googleSansFlex(),
-  displaySmall: GoogleFonts.googleSansFlex(),
-  titleLarge: GoogleFonts.googleSansFlex(),
-  titleMedium: GoogleFonts.googleSansFlex(),
-  titleSmall: GoogleFonts.googleSansFlex(),
-  bodyLarge: GoogleFonts.inter(),
-  bodyMedium: GoogleFonts.inter(),
-  bodySmall: GoogleFonts.inter(),
-  labelLarge: GoogleFonts.inter(fontWeight: .w500),
-  labelMedium: GoogleFonts.inter(fontWeight: .w500),
-  labelSmall: GoogleFonts.inter(fontWeight: .w500),
-);
+TextTheme buildTextTheme(ColorScheme colorScheme) =>
+    TextTheme(
+      headlineLarge: GoogleFonts.googleSansFlex(
+        letterSpacing: 1,
+        fontWeight: .w600,
+        color: colorScheme.onSurface,
+      ),
+      headlineMedium: GoogleFonts.googleSansFlex(
+        letterSpacing: 1,
+        fontWeight: .w600,
+        color: colorScheme.onSurface,
+      ),
+      headlineSmall: GoogleFonts.googleSansFlex(
+        letterSpacing: 1,
+        fontWeight: .w600,
+        color: colorScheme.onSurface,
+      ),
+      displayLarge: GoogleFonts.googleSansFlex(color: colorScheme.onSurface),
+      displayMedium: GoogleFonts.googleSansFlex(color: colorScheme.onSurface),
+      displaySmall: GoogleFonts.googleSansFlex(color: colorScheme.onSurface),
+      titleLarge: GoogleFonts.googleSansFlex(color: colorScheme.onSurface),
+      titleMedium: GoogleFonts.googleSansFlex(color: colorScheme.onSurface),
+      titleSmall: GoogleFonts.googleSansFlex(color: colorScheme.onSurface),
+      bodyLarge: GoogleFonts.inter(color: colorScheme.onSurface),
+      bodyMedium: GoogleFonts.inter(color: colorScheme.onSurface),
+      bodySmall: GoogleFonts.inter(color: colorScheme.onSurface),
+      labelLarge: GoogleFonts.inter(
+        fontWeight: .w500,
+        color: colorScheme.onSurface,
+      ),
+      labelMedium: GoogleFonts.inter(
+        fontWeight: .w500,
+        color: colorScheme.onSurface,
+      ),
+      labelSmall: GoogleFonts.inter(
+        fontWeight: .w500,
+        color: colorScheme.onSurface,
+      ),
+    );
 
-final defaultTheme = ThemeData(
-  textTheme: textTheme,
-  elevatedButtonTheme: ElevatedButtonThemeData(
-    style: ElevatedButton.styleFrom(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      shadowColor: .fromARGB(0, 0, 0, 0),
-    ),
-  ),
-  textButtonTheme: TextButtonThemeData(
-    style: ElevatedButton.styleFrom(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-    ),
-  ),
-);
+// final defaultTheme = ThemeData(
+//   elevatedButtonTheme: ElevatedButtonThemeData(
+//     style: ElevatedButton.styleFrom(
+//       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+//       shadowColor: .fromARGB(0, 0, 0, 0),
+//     ),
+//   ),
+//   textButtonTheme: TextButtonThemeData(
+//     style: ElevatedButton.styleFrom(
+//       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+//     ),
+//   ),
+// );
 
-final lightTheme = defaultTheme.copyWith(
-  colorScheme: lightColorScheme,
-  inputDecorationTheme: InputDecorationTheme(
-    isDense: true,
+ThemeData buildTheme(bool isDark) {
+  final colorScheme = isDark ? darkColorScheme : lightColorScheme;
+  final textTheme = buildTextTheme(colorScheme);
 
-    contentPadding: EdgeInsetsGeometry.symmetric(horizontal: 16, vertical: 14),
-    suffixIconColor: lightColorScheme.onSurface,
-    border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(6),
-      borderSide: BorderSide(width: 1, color: lightColorScheme.outline),
+  return ThemeData(
+    colorScheme: colorScheme,
+    scaffoldBackgroundColor: colorScheme.surface,
+    textTheme: textTheme,
+    iconTheme: IconThemeData(color: colorScheme.onSurfaceVariant),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: colorScheme.surface,
+      indicatorColor: colorScheme.secondaryContainer,
+      iconTheme: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) {
+          return IconThemeData(color: colorScheme.onSecondaryContainer);
+        }
+        return IconThemeData(color: colorScheme.onSurfaceVariant);
+      }),
+      labelTextStyle: WidgetStateProperty.resolveWith((states) {
+        return TextStyle(
+          color: states.contains(WidgetState.selected)
+              ? colorScheme.onSurface
+              : colorScheme.onSurfaceVariant,
+        );
+      }),
     ),
-    focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(6),
-      borderSide: BorderSide(width: 1, color: lightColorScheme.primary),
-    ),
-  ),
-  elevatedButtonTheme: ElevatedButtonThemeData(
-    style: ElevatedButton.styleFrom(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      shadowColor: .fromARGB(0, 0, 0, 0),
-      backgroundColor: lightColorScheme.primary,
-      foregroundColor: lightColorScheme.onPrimary,
-      textStyle: textTheme.labelLarge!.copyWith(fontWeight: .bold),
-    ),
-  ),
-);
+    inputDecorationTheme: InputDecorationTheme(
+      isDense: true,
 
-final darkTheme = defaultTheme.copyWith(
-  colorScheme: darkColorScheme,
-  inputDecorationTheme: lightTheme.inputDecorationTheme.copyWith(
-    suffixIconColor: darkColorScheme.onSurface,
-    focusedBorder: lightTheme.inputDecorationTheme.focusedBorder?.copyWith(
-      borderSide: lightTheme.inputDecorationTheme.focusedBorder?.borderSide
-          .copyWith(color: darkColorScheme.primary),
-    ),
-    border: lightTheme.inputDecorationTheme.border?.copyWith(
-      borderSide: lightTheme.inputDecorationTheme.border?.borderSide.copyWith(
-        color: darkColorScheme.outline,
+      contentPadding: EdgeInsetsGeometry.symmetric(horizontal: 16, vertical: 14),
+      suffixIconColor: colorScheme.onSurface,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(6),
+        borderSide: BorderSide(width: 1, color: colorScheme.outline),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(6),
+        borderSide: BorderSide(width: 1, color: colorScheme.primary),
       ),
     ),
-  ),
-);
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shadowColor: .fromARGB(0, 0, 0, 0),
+        backgroundColor: colorScheme.primary,
+        foregroundColor: colorScheme.onPrimary,
+        textStyle: textTheme.labelLarge!.copyWith(fontWeight: .bold),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    ),
+  );
+}
+
+final lightTheme = buildTheme(false);
+final darkTheme = buildTheme(true);

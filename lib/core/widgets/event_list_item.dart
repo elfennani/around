@@ -35,18 +35,19 @@ class EventListItem extends StatelessWidget {
                 children: [
                   ClipRRect(
                     borderRadius: .circular(8),
-                    child: CachedNetworkImage(
-                      width: 96,
-                      height: 96,
-                      fit: .cover,
-                      imageUrl: event.thumbnail,
-                      placeholder: (context, url) =>
-                          Center(child: CircularProgressIndicator()),
-                      errorWidget: (context, url, error) {
-                        return Column(
-                          children: [Icon(Icons.error), Text(error.toString())],
-                        );
-                      },
+                    child: Material(
+                      color: theme.colorScheme.surfaceContainer,
+                      child: CachedNetworkImage(
+                        width: 96,
+                        height: 96,
+                        fit: .cover,
+                        imageUrl: event.thumbnail,
+                        errorWidget: (context, url, error) {
+                          return Column(
+                            children: [Icon(Icons.error), Text(error.toString())],
+                          );
+                        },
+                      ),
                     ),
                   ),
                   Positioned(
@@ -78,7 +79,10 @@ class EventListItem extends StatelessWidget {
 
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   child: Column(
                     crossAxisAlignment: .stretch,
                     children: [

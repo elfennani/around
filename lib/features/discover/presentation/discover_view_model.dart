@@ -51,6 +51,9 @@ class DiscoverViewModel extends Notifier<DiscoverState> {
       final isFreeFilter = (withState ?? state).isFree;
       final now = DateTime.now();
 
+      // Artificial delay to showcase skeleton loaders :)
+      await Future.delayed(.new(seconds: 1));
+
       var query = Supabase.instance.client
           .from('events')
           .select("""

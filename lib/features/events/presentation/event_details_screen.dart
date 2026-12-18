@@ -154,7 +154,7 @@ class _EventDetailsScreenState extends ConsumerState<EventDetailsScreen> {
                                             child: Transform.scale(
                                               scale:
                                                   1 +
-                                                  (min(offset / 100, 1) * 0.2),
+                                                  (min(offset / (constraints.maxWidth / 2), 1) * 0.1),
                                               child: CachedNetworkImage(
                                                 fit: .cover,
                                                 imageUrl: image,

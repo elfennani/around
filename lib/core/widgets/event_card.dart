@@ -23,144 +23,145 @@ class EventCard extends StatelessWidget {
     final theme = Theme.of(context);
     final isFree = event.price == 0;
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: AspectRatio(
-        aspectRatio: 4 / 3,
-        child: Stack(
-          children: [
-            CachedNetworkImage(
-              width: .infinity,
-              height: .infinity,
-              fit: .cover,
-              imageUrl: event.thumbnail,
-              placeholder: (context, url) =>
-                  Center(child: CircularProgressIndicator()),
-              errorWidget: (context, url, error) {
-                return Column(
-                  children: [Icon(Icons.error), Text(error.toString())],
-                );
-              },
-            ),
+    return Material(
+      color: theme.colorScheme.surfaceContainer,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: AspectRatio(
+          aspectRatio: 4 / 3,
+          child: Stack(
+            children: [
+              CachedNetworkImage(
+                width: .infinity,
+                height: .infinity,
+                fit: .cover,
+                imageUrl: event.thumbnail,
+                errorWidget: (context, url, error) {
+                  return Column(
+                    children: [Icon(Icons.error), Text(error.toString())],
+                  );
+                },
+              ),
 
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  gradient: LinearGradient(
-                    begin: .topCenter,
-                    end: .bottomCenter,
-                    colors: [
-                      Colors.transparent,
-                      Colors.black.withValues(alpha: 0.5),
-                      Colors.black.withValues(alpha: 0.66),
-                    ],
+              Positioned(
+                bottom: 0,
+                left: 0,
+                right: 0,
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    gradient: LinearGradient(
+                      begin: .topCenter,
+                      end: .bottomCenter,
+                      colors: [
+                        Colors.transparent,
+                        Colors.black.withValues(alpha: 0.5),
+                        Colors.black.withValues(alpha: 0.66),
+                      ],
+                    ),
                   ),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    mainAxisAlignment: .spaceBetween,
-                    children: [
-                      Column(
-                        crossAxisAlignment: .start,
-                        children: [
-                          Text(
-                            event.title,
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              color: Colors.white,
-                            ),
-                            textAlign: .start,
-                          ),
-                          Row(
-                            crossAxisAlignment: .center,
-                            spacing: 4,
-                            children: [
-                              Icon(
-                                Icons.calendar_month,
-                                size: 16,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      mainAxisAlignment: .spaceBetween,
+                      children: [
+                        Column(
+                          crossAxisAlignment: .start,
+                          children: [
+                            Text(
+                              event.title,
+                              style: theme.textTheme.titleSmall?.copyWith(
                                 color: Colors.white,
                               ),
-                              Text(
-                                event.startsAt.toDisplayFormat(),
-                                style: theme.textTheme.bodySmall?.copyWith(
+                              textAlign: .start,
+                            ),
+                            Row(
+                              crossAxisAlignment: .center,
+                              spacing: 4,
+                              children: [
+                                Icon(
+                                  Icons.calendar_month,
+                                  size: 16,
                                   color: Colors.white,
                                 ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                      Text(
-                        isFree ? "Free" : "${event.price} DH",
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          color: theme.colorScheme.onPrimary,
-                          fontWeight: .bold,
+                                Text(
+                                  event.startsAt.toDisplayFormat(),
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
-                      ),
-                    ],
+                        Text(
+                          isFree ? "Free" : "${event.price} DH",
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            color: theme.colorScheme.onPrimary,
+                            fontWeight: .bold,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
 
-            Positioned.fill(
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: onTap,
-                  borderRadius: BorderRadius.circular(16),
+              Positioned.fill(
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: onTap,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                 ),
               ),
-            ),
-            Positioned(
-              top: 12,
-              left: 12,
-              child: Container(
-                decoration: BoxDecoration(
+              Positioned(
+                top: 12,
+                left: 12,
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(999),
+                    color: theme.colorScheme.surface,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8.0,
+                      vertical: 2,
+                    ),
+                    child: Text(
+                      event.category,
+                      style: theme.textTheme.labelSmall,
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                top: 12,
+                right: 12,
+                child: Material(
                   borderRadius: BorderRadius.circular(999),
                   color: theme.colorScheme.surface,
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8.0,
-                    vertical: 2,
-                  ),
-                  child: Text(
-                    event.category,
-                    style: theme.textTheme.labelSmall,
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              top: 12,
-              right: 12,
-              child: Material(
-                borderRadius: BorderRadius.circular(999),
-                color: theme.colorScheme.surface,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(999),
-                  onTap: onSave,
-                  child: Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: Opacity(
-                      opacity: onSave == null ? 0.33 : 1,
-                      child: Icon(
-                        saved
-                            ? Icons.bookmark_sharp
-                            : Icons.bookmark_outline_sharp,
-                        size: 16,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(999),
+                    onTap: onSave,
+                    child: Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: Opacity(
+                        opacity: onSave == null ? 0.33 : 1,
+                        child: Icon(
+                          saved
+                              ? Icons.bookmark_sharp
+                              : Icons.bookmark_outline_sharp,
+                          size: 16,
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

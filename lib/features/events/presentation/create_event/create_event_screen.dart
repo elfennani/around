@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import 'package:around/core/utils/show_snackbar_error.dart';
+import 'package:around/core/widgets/logged_out_screen.dart';
 import 'package:around/features/events/application/models/venue_selection.dart';
 import 'package:around/features/events/presentation/create_event/create_event_viewmodel.dart';
 import 'package:around/features/events/presentation/create_event/widgets/category_dropdown.dart';
@@ -21,30 +23,149 @@ class CreateEventScreen extends ConsumerWidget {
 
     return switch (state) {
       CreateEventStateForm() => CreateEventForm(),
+      CreateEventStateUnauthenticated() => LoggedOutScreen(),
       CreateEventStateUploading(progress: final p, total: final t) =>
-        CreateEventStatusScreen(status: "Uploading images... $p/$t"),
+        CreateEventStatusScreen(
+          status: "Uploading images... $p/$t",
+          icon: Icons.file_upload_outlined,
+        ),
       CreateEventStateSaving() => CreateEventStatusScreen(
         status: "Saving Event...",
       ),
       CreateEventStateSuccess() => CreateEventStatusScreen(
         status: "Event Created Successful",
+        icon: Icons.check,
+        pulsing: false,
+        action: TextButton.icon(
+          onPressed: context.pop,
+          icon: Icon(Icons.arrow_back),
+          label: Text("Done"),
+        ),
       ),
       CreateEventStateError(error: final err) => CreateEventStatusScreen(
         status: "Failed to upload event: $err",
+        pulsing: false,
+        action: TextButton.icon(
+          onPressed: context.pop,
+          icon: Icon(Icons.arrow_back),
+          label: Text("Done"),
+        ),
       ),
     };
   }
 }
 
-class CreateEventStatusScreen extends StatelessWidget {
-  const CreateEventStatusScreen({super.key, required this.status});
+class CreateEventStatusScreen extends StatefulWidget {
+  const CreateEventStatusScreen({
+    super.key,
+    required this.status,
+    this.pulsing = true,
+    this.icon = Icons.save_outlined,
+    this.action,
+  });
 
   final String status;
+  final bool pulsing;
+  final IconData icon;
+  final Widget? action;
+
+  @override
+  State<CreateEventStatusScreen> createState() =>
+      _CreateEventStatusScreenState();
+}
+
+class _CreateEventStatusScreenState extends State<CreateEventStatusScreen>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController controller;
+  late final Animation<double> scale;
+
+  @override
+  void initState() {
+    super.initState();
+
+    controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2000),
+    )..repeat();
+
+    scale = Tween<double>(
+      begin: 1.0,
+      end: 2,
+    ).chain(CurveTween(curve: Curves.easeOut)).animate(controller);
+  }
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
-      body: SafeArea(child: Center(child: Text(status))),
+      body: SafeArea(
+        child: SizedBox(
+          width: .infinity,
+          child: Column(
+            mainAxisAlignment: .center,
+            crossAxisAlignment: .center,
+            spacing: 24,
+            children: [
+              Stack(
+                alignment: .center,
+                clipBehavior: .none,
+                children: [
+                  if (widget.pulsing)
+                    Positioned(
+                      child: ScaleTransition(
+                        scale: scale,
+                        child: ValueListenableBuilder(
+                          valueListenable: scale,
+                          builder: (context, value, child) {
+                            return Opacity(
+                              opacity: 1 - (value - 1),
+                              child: Container(
+                                width: 128,
+                                height: 128,
+                                decoration: BoxDecoration(
+                                  borderRadius: .circular(999),
+                                  color: theme.colorScheme.primaryContainer
+                                      .withValues(alpha: 0.3),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                  Container(
+                    width: 128,
+                    height: 128,
+                    alignment: .center,
+                    decoration: BoxDecoration(
+                      borderRadius: .circular(999),
+                      color: widget.pulsing
+                          ? theme.colorScheme.primaryContainer
+                          : theme.colorScheme.surfaceContainer,
+                    ),
+                    child: Icon(
+                      widget.icon,
+                      size: 64,
+                      color: widget.pulsing
+                          ? theme.colorScheme.onPrimaryContainer
+                          : theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+              Text(widget.status, style: theme.textTheme.titleLarge),
+
+              if (widget.action != null) widget.action!,
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -63,6 +184,17 @@ class _CreateEventFormState extends ConsumerState<CreateEventForm> {
   final TextEditingController timeController = TextEditingController();
   final TextEditingController priceController = TextEditingController();
   final TextEditingController websiteController = TextEditingController();
+
+  @override
+  void dispose() {
+    super.dispose();
+    titleController.dispose();
+    descriptionController.dispose();
+    dateController.dispose();
+    timeController.dispose();
+    priceController.dispose();
+    websiteController.dispose();
+  }
 
   List<Uint8List> images = List.empty();
   VenueSelection venueSelection = VenueSelectionExisting();
@@ -85,6 +217,72 @@ class _CreateEventFormState extends ConsumerState<CreateEventForm> {
   }
 
   Future<void> submit() async {
+    if (images.isEmpty) {
+      showSnackBarError(context, "Events require at least an image");
+      return;
+    }
+
+    if (titleController.text.trim().isEmpty) {
+      showSnackBarError(context, "Event title is required");
+      return;
+    }
+
+    if (descriptionController.text.trim().isEmpty) {
+      showSnackBarError(context, "Event description is required");
+      return;
+    }
+
+    if (int.tryParse(priceController.text) == null) {
+      showSnackBarError(context, "Invalid Price");
+      return;
+    }
+
+    if (websiteController.text.trim().isEmpty) {
+      showSnackBarError(context, "Event website is required");
+      return;
+    }
+
+    if (Uri.tryParse(websiteController.text.trim()) == null) {
+      showSnackBarError(context, "Invalid event website");
+      return;
+    }
+
+    if (venueSelection is VenueSelectionExisting &&
+        (venueSelection as VenueSelectionExisting).venue == null) {
+      showSnackBarError(context, "Event venue is required");
+      return;
+    }
+
+    if (venueSelection is VenueSelectionProposal) {
+      final venue = (venueSelection as VenueSelectionProposal);
+
+      if (venue.city == null) {
+        showSnackBarError(context, "Venue's city is required");
+        return;
+      }
+
+      if (venue.nameController.text.trim().isEmpty) {
+        showSnackBarError(context, "Venue's name is required");
+        return;
+      }
+
+      if (venue.addressController.text.trim().isEmpty) {
+        showSnackBarError(context, "Venue's address is required");
+        return;
+      }
+
+      if (venue.latitude == null || venue.longitude == null) {
+        showSnackBarError(context, "Venue's location is required");
+        return;
+      }
+    }
+
+    if (dateController.text.trim().isEmpty ||
+        timeController.text.trim().isEmpty) {
+      showSnackBarError(context, "Date & time is required");
+      return;
+    }
+
     List<int> dateSplit = dateController.text
         .split("/")
         .map((item) => int.parse(item))
@@ -101,6 +299,11 @@ class _CreateEventFormState extends ConsumerState<CreateEventForm> {
       timeSplit[0],
       timeSplit[1],
     );
+
+    if (startsAt.isBefore(.now())) {
+      showSnackBarError(context, "Event cannot be in the past");
+      return;
+    }
 
     await ref
         .read(createEventViewModelProvider.notifier)

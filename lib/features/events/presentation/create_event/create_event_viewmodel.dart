@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:around/features/auth/data/auth_repository_provider.dart';
 import 'package:around/features/events/application/models/venue_selection.dart';
 import 'package:around/features/events/application/repositories/event_repository.dart';
 import 'package:around/features/events/data/event_repository_provider.dart';
@@ -19,6 +20,11 @@ class CreateEventViewModel extends Notifier<CreateEventState> {
   @override
   CreateEventState build() {
     repo = ref.read(eventRepositoryProvider);
+    final isAuthed = ref.read(authRepositoryProvider).isLoggedIn();
+
+    if (!isAuthed) {
+      return CreateEventStateUnauthenticated();
+    }
 
     return CreateEventStateForm();
   }
@@ -90,6 +96,8 @@ class CreateEventViewModel extends Notifier<CreateEventState> {
 }
 
 sealed class CreateEventState {}
+
+class CreateEventStateUnauthenticated extends CreateEventState {}
 
 class CreateEventStateForm extends CreateEventState {}
 

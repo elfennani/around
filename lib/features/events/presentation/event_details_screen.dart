@@ -18,6 +18,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -57,7 +58,7 @@ class _EventDetailsScreenState extends ConsumerState<EventDetailsScreen> {
       address: "123 Example Street Address",
       coordinates: (0, 0),
     ),
-    images: ["https://placehold.co/400x400", "https://placehold.co/400x400"],
+    images: ["https://picsum.photos/200/300", "https://picsum.photos/200/300"],
   );
 
   @override
@@ -107,6 +108,26 @@ class _EventDetailsScreenState extends ConsumerState<EventDetailsScreen> {
     );
   }
 
+  void handleShare(Event event) {
+    SharePlus.instance.share(
+      ShareParams(
+        title: event.title,
+        text:
+            """
+${event.title} • ${event.description}
+---
+Happening At ${event.venue.name} • ${event.venue.city.name}
+            """
+                .trim(),
+      ),
+    );
+  }
+
+  void openMap(double latitude, double longitude) {
+    final uri = Uri.parse('geo:$latitude,$longitude?q=$latitude,$longitude');
+    launchUrl(uri);
+  }
+
   @override
   Widget build(BuildContext context) {
     final query = ref.watch(eventProvider(widget.id));
@@ -154,7 +175,14 @@ class _EventDetailsScreenState extends ConsumerState<EventDetailsScreen> {
                                             child: Transform.scale(
                                               scale:
                                                   1 +
-                                                  (min(offset / (constraints.maxWidth / 2), 1) * 0.1),
+                                                  (min(
+                                                        offset /
+                                                            (constraints
+                                                                    .maxWidth /
+                                                                2),
+                                                        1,
+                                                      ) *
+                                                      0.1),
                                               child: CachedNetworkImage(
                                                 fit: .cover,
                                                 imageUrl: image,
@@ -283,7 +311,14 @@ class _EventDetailsScreenState extends ConsumerState<EventDetailsScreen> {
                                       color: theme.colorScheme.onSurfaceVariant,
                                     ),
                                   ),
-                                  VenueCard(venue: event.venue),
+                                  InkWell(
+                                    onTap: () => openMap(
+                                      event.venue.coordinates.$1,
+                                      event.venue.coordinates.$2,
+                                    ),
+                                    borderRadius: .circular(8),
+                                    child: VenueCard(venue: event.venue),
+                                  ),
                                 ],
                               ),
                             ],
@@ -371,7 +406,10 @@ class _EventDetailsScreenState extends ConsumerState<EventDetailsScreen> {
               child: SafeArea(
                 bottom: false,
                 left: false,
-                child: AppIconButton(icon: Icons.share, onTap: () {}),
+                child: AppIconButton(
+                  icon: Icons.share,
+                  onTap: () => handleShare(event),
+                ),
               ),
             ),
           ],

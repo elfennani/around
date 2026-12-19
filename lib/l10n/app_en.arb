@@ -99,5 +99,12 @@
   "logout": "Log out",
   "error": "Error",
   "saved_screen_title": "Saved Events",
-  "saved_screen_description": "Keep track of the events you’ve saved and easily find them whenever you’re ready to attend."
+  "saved_screen_description": "Keep track of the events you’ve saved and easily find them whenever you’re ready to attend.",
+  "view_ticket_label": "View Ticket",
+  "get_ticket_label": "Get Ticket",
+  "unauthenticated_error": "You're not logged in!",
+  "buy_tickets": "Buy tickets",
+  "ticket_counter_label": "Tickets",
+  "payment_method_label": "Payment Method",
+  "checkout_button_label": "Checkout"
 }

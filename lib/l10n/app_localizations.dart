@@ -703,6 +703,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep track of the events you’ve saved and easily find them whenever you’re ready to attend.'**
   String get saved_screen_description;
+
+  /// No description provided for @view_ticket_label.
+  ///
+  /// In en, this message translates to:
+  /// **'View Ticket'**
+  String get view_ticket_label;
+
+  /// No description provided for @get_ticket_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Ticket'**
+  String get get_ticket_label;
+
+  /// No description provided for @unauthenticated_error.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re not logged in!'**
+  String get unauthenticated_error;
+
+  /// No description provided for @buy_tickets.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy tickets'**
+  String get buy_tickets;
+
+  /// No description provided for @ticket_counter_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Tickets'**
+  String get ticket_counter_label;
+
+  /// No description provided for @payment_method_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Method'**
+  String get payment_method_label;
+
+  /// No description provided for @checkout_button_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Checkout'**
+  String get checkout_button_label;
 }
 
 class _AppLocalizationsDelegate

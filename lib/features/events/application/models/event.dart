@@ -1,3 +1,5 @@
+import 'package:around/shared/models/basic_event.dart';
+
 import '../../../../shared/models/venue.dart';
 
 // TODO: Create standalone models for city and category
@@ -42,6 +44,17 @@ class Event {
       city: venue.city.name,
       venue: venue,
       images: images.map((image) => image["image_url"] as String).toList(),
+    );
+  }
+
+  BasicEvent toBasic() {
+    return BasicEvent(
+      id: id,
+      title: title,
+      startsAt: startsAt,
+      category: category,
+      price: price,
+      thumbnail: images[0],
     );
   }
 }

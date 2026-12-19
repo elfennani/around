@@ -2,19 +2,27 @@ import 'dart:math';
 
 import 'package:around/core/extensions/String+Capitalize.dart';
 import 'package:around/core/extensions/String+DateDisplayFormat.dart';
+import 'package:around/core/utils/show_snackbar_error.dart';
+import 'package:around/core/widgets/event_list_item.dart';
 import 'package:around/core/widgets/icon_button.dart';
 import 'package:around/core/widgets/pill.dart';
 import 'package:around/core/widgets/truncated_text.dart';
+import 'package:around/features/auth/data/auth_repository_provider.dart';
 import 'package:around/features/events/application/models/event.dart';
 import 'package:around/features/events/data/event_provider.dart';
 import 'package:around/features/events/presentation/widgets/venue_card.dart';
 import 'package:around/features/saved/application/saved_screen_state.dart';
 import 'package:around/features/saved/data/save_event_mutation.dart';
 import 'package:around/features/saved/data/saved_screen_state_provider.dart';
+import 'package:around/features/tickets/data/book_ticket_mutation.dart';
+import 'package:around/features/tickets/data/tickets_provider.dart';
+import 'package:around/features/tickets/presentation/get_ticket_sheet.dart';
+import 'package:around/features/tickets/presentation/ticket_pass_dialog.dart';
 import 'package:around/shared/models/category.dart';
 import 'package:around/shared/models/city.dart';
 import 'package:around/shared/models/venue.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -130,9 +138,25 @@ Happening At ${event.venue.name} • ${event.venue.city.name}
     launchUrl(uri);
   }
 
+  void handleGetTicket(Event event) {
+    final intl = AppLocalizations.of(context)!;
+
+    if (!ref.read(authRepositoryProvider).isLoggedIn()) {
+      showSnackBarError(context, intl.unauthenticated_error);
+      return;
+    }
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      builder: (context) => GetTicketSheet(event: event),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final query = ref.watch(eventProvider(widget.id));
+    final tickets = ref.watch(ticketsProvider);
     final theme = Theme.of(context);
     final intl = AppLocalizations.of(context)!;
 
@@ -141,6 +165,9 @@ Happening At ${event.venue.name} • ${event.venue.city.name}
     }
 
     final event = query.isLoading && !query.hasValue ? fakeEvent : query.value!;
+    final ticket = tickets.any((ticket) => ticket.eventId == event.id)
+        ? tickets.firstWhere((ticket) => ticket.eventId == event.id)
+        : null;
 
     return Skeletonizer(
       enabled: query.isLoading && !query.hasValue,
@@ -356,13 +383,19 @@ Happening At ${event.venue.name} • ${event.venue.city.name}
                     child: Padding(
                       padding: EdgeInsetsGeometry.all(16),
                       child: Row(
+                        spacing: 8,
                         children: [
                           Column(
                             crossAxisAlignment: .start,
                             children: [
-                              Text(intl.price_label, style: theme.textTheme.labelSmall),
                               Text(
-                                event.price == 0 ? intl.free : "${event.price} DH",
+                                intl.price_label,
+                                style: theme.textTheme.labelSmall,
+                              ),
+                              Text(
+                                event.price == 0
+                                    ? intl.free
+                                    : "${event.price} DH",
                                 style: theme.textTheme.headlineSmall?.copyWith(
                                   color: theme.colorScheme.primary,
                                   fontWeight: .w900,
@@ -372,16 +405,32 @@ Happening At ${event.venue.name} • ${event.venue.city.name}
                             ],
                           ),
                           Spacer(),
-                          FilledButton(
-                            onPressed: () =>
-                                launchUrl(Uri.parse(event.website)),
-                            child: Row(
-                              spacing: 8,
-                              children: [
-                                Text(intl.visit_website_label),
-                                Icon(Icons.open_in_new_sharp),
-                              ],
+                          if (ticket != null)
+                            TextButton(
+                              onPressed: () => showDialog(
+                                context: context,
+                                barrierColor: Colors.black.withValues(
+                                  alpha: 0.66,
+                                ),
+                                builder: (context) =>
+                                    TicketPassDialog(ticket: ticket),
+                              ),
+                              child: Row(
+                                spacing: 8,
+                                children: [Text(intl.view_ticket_label)],
+                              ),
+                            )
+                          else
+                            FilledButton(
+                              onPressed: () => handleGetTicket(event),
+                              child: Row(
+                                spacing: 8,
+                                children: [Text(intl.get_ticket_label)],
+                              ),
                             ),
+                          AppIconButton(
+                            onTap: () => launchUrl(Uri.parse(event.website)),
+                            icon: Icons.open_in_new_sharp,
                           ),
                         ],
                       ),

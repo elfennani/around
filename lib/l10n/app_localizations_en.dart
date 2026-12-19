@@ -316,4 +316,25 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get saved_screen_description =>
       'Keep track of the events you’ve saved and easily find them whenever you’re ready to attend.';
+
+  @override
+  String get view_ticket_label => 'View Ticket';
+
+  @override
+  String get get_ticket_label => 'Get Ticket';
+
+  @override
+  String get unauthenticated_error => 'You\'re not logged in!';
+
+  @override
+  String get buy_tickets => 'Buy tickets';
+
+  @override
+  String get ticket_counter_label => 'Tickets';
+
+  @override
+  String get payment_method_label => 'Payment Method';
+
+  @override
+  String get checkout_button_label => 'Checkout';
 }

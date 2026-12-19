@@ -321,26 +321,26 @@ class AppLocalizationsFr extends AppLocalizations {
       'Gardez une trace des événements que vous avez enregistrés et retrouvez-les facilement dès que vous êtes prêt à y participer.';
 
   @override
-  String get view_ticket_label => 'View Ticket';
+  String get view_ticket_label => 'Voir le billet';
 
   @override
-  String get get_ticket_label => 'Get Ticket';
+  String get get_ticket_label => 'Obtenir un billet';
 
   @override
-  String get unauthenticated_error => 'You\'re not logged in!';
+  String get unauthenticated_error => 'Vous n\'êtes pas connecté !';
 
   @override
-  String get buy_tickets => 'Buy tickets';
+  String get buy_tickets => 'Acheter des billets';
 
   @override
-  String get ticket_counter_label => 'Tickets';
+  String get ticket_counter_label => 'Billets';
 
   @override
-  String get payment_method_label => 'Payment Method';
+  String get payment_method_label => 'Mode de paiement';
 
   @override
-  String get checkout_button_label => 'Checkout';
+  String get checkout_button_label => 'Procéder au paiement';
 
   @override
-  String get my_tickets => 'My Tickets';
+  String get my_tickets => 'Mes billets';
 }

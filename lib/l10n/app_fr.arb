@@ -99,5 +99,13 @@
   "logout": "Se déconnecter",
   "error": "Erreur",
   "saved_screen_title": "Événements enregistrés",
-  "saved_screen_description": "Gardez une trace des événements que vous avez enregistrés et retrouvez-les facilement dès que vous êtes prêt à y participer."
+  "saved_screen_description": "Gardez une trace des événements que vous avez enregistrés et retrouvez-les facilement dès que vous êtes prêt à y participer.",
+  "view_ticket_label": "Voir le billet",
+  "get_ticket_label": "Obtenir un billet",
+  "unauthenticated_error": "Vous n'êtes pas connecté !",
+  "buy_tickets": "Acheter des billets",
+  "ticket_counter_label": "Billets",
+  "payment_method_label": "Mode de paiement",
+  "checkout_button_label": "Procéder au paiement",
+  "my_tickets": "Mes billets"
 }

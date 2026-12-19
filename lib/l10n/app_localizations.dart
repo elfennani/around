@@ -745,6 +745,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Checkout'**
   String get checkout_button_label;
+
+  /// No description provided for @my_tickets.
+  ///
+  /// In en, this message translates to:
+  /// **'My Tickets'**
+  String get my_tickets;
 }
 
 class _AppLocalizationsDelegate

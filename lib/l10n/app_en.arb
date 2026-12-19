@@ -106,5 +106,6 @@
   "buy_tickets": "Buy tickets",
   "ticket_counter_label": "Tickets",
   "payment_method_label": "Payment Method",
-  "checkout_button_label": "Checkout"
+  "checkout_button_label": "Checkout",
+  "my_tickets": "My Tickets"
 }

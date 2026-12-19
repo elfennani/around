@@ -6,6 +6,7 @@ import 'package:around/features/events/presentation/create_event/create_event_sc
 import 'package:around/features/events/presentation/event_details_screen.dart';
 import 'package:around/features/profile/presentation/profile_screen.dart';
 import 'package:around/features/saved/presentation/saved_screen.dart';
+import 'package:around/features/tickets/presentation/tickets_screen.dart';
 import 'package:go_router/go_router.dart';
 
 final router = GoRouter(
@@ -47,5 +48,6 @@ final router = GoRouter(
     ),
     GoRoute(path: "/auth/login", builder: (_, _) => LoginScreen()),
     GoRoute(path: "/auth/signup", builder: (_, _) => SignUpScreen()),
+    GoRoute(path: "/tickets", builder: (_, _) => TicketsScreen()),
   ],
 );

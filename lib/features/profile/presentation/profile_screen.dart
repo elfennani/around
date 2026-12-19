@@ -7,6 +7,7 @@ import 'package:around/features/profile/data/update_avatar_mutation.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/logged_out_screen.dart';
@@ -44,15 +45,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ? SizedBox(
                       width: 24,
                       height: 24,
-                      child: CircularProgressIndicator(
-                        color: theme.colorScheme.error,
-                      ),
+                      child: CircularProgressIndicator(),
                     )
-                  : Icon(Icons.logout_sharp, color: theme.colorScheme.error),
-              Text(
-                intl.logout,
-                style: TextStyle(color: theme.colorScheme.error),
-              ),
+                  : Icon(
+                      Icons.logout_sharp,
+                      color: theme.colorScheme.onSurface,
+                    ),
+              Text(intl.logout),
             ],
           ),
         ),
@@ -91,6 +90,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     return Scaffold(
       body: SafeArea(
         child: Column(
+          spacing: 8,
           children: [
             Padding(
               padding: const EdgeInsets.all(16.0),
@@ -102,8 +102,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     children: [
                       if (profile.avatar == null)
                         Container(
-                          width: 80,
-                          height: 80,
+                          width: 64,
+                          height: 64,
                           decoration: BoxDecoration(
                             color: theme.colorScheme.surfaceContainerLow,
                             borderRadius: BorderRadius.circular(999),
@@ -120,15 +120,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           child: CachedNetworkImage(
                             cacheKey: 'profile-avatar-$imageVersion',
                             imageUrl: profile.avatar!,
-                            width: 96,
-                            height: 96,
+                            width: 64,
+                            height: 64,
                             fit: .cover,
                           ),
                         ),
 
                       Positioned(
-                        bottom: 0,
-                        right: 0,
+                        bottom: -6,
+                        right: -6,
                         child: SizedBox(
                           child: Material(
                             color: theme.colorScheme.background,
@@ -140,7 +140,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                 borderRadius: BorderRadius.circular(999),
                                 border: BoxBorder.all(
                                   width: 1,
-                                  color: theme.colorScheme.primary,
+                                  color: theme.colorScheme.outline,
                                 ),
                               ),
                               child: InkWell(
@@ -178,8 +178,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                           )
                                         : Icon(
                                             Icons.edit_sharp,
-                                            size: 16,
-                                            color: theme.colorScheme.primary,
+                                            size: 12,
+                                            color: theme.colorScheme.outline,
                                           ),
                                   ),
                                 ),
@@ -197,13 +197,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       children: [
                         Text(
                           profile.fullname,
-                          style: theme.textTheme.titleLarge,
+                          style: theme.textTheme.headlineSmall,
                         ),
-                        Text(
-                          profile.email,
-                          style: TextStyle(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
+                        Row(
+                          spacing: 4,
+                          crossAxisAlignment: .center,
+                          children: [
+                            Icon(Icons.alternate_email_sharp, size: 16),
+                            Text(
+                              profile.email,
+                              style: TextStyle(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -212,14 +219,30 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
             ),
 
-            Divider(
-              indent: 16,
-              endIndent: 16,
-              height: 1,
-              color: theme.colorScheme.outlineVariant,
-            ),
+            Column(
+              children: [
+                Material(
+                  child: InkWell(
+                    onTap: () => context.push("/tickets"),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 16,
+                        horizontal: 24,
+                      ),
+                      child: Row(
+                        spacing: 16,
+                        children: [
+                          Icon(Icons.event, color: theme.colorScheme.onSurface),
+                          Text(intl.my_tickets),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
 
-            buildLogOutButton(context, ref),
+                buildLogOutButton(context, ref),
+              ],
+            ),
           ],
         ),
       ),

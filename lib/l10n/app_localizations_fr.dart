@@ -340,4 +340,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get checkout_button_label => 'Checkout';
+
+  @override
+  String get my_tickets => 'My Tickets';
 }

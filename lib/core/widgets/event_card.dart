@@ -27,6 +27,7 @@ class EventCard extends StatelessWidget {
 
     return Material(
       color: theme.colorScheme.surfaceContainer,
+      borderRadius: .circular(16),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
         child: AspectRatio(
@@ -67,34 +68,36 @@ class EventCard extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: .spaceBetween,
                       children: [
-                        Column(
-                          crossAxisAlignment: .start,
-                          children: [
-                            Text(
-                              event.title,
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                color: Colors.white,
-                              ),
-                              textAlign: .start,
-                            ),
-                            Row(
-                              crossAxisAlignment: .center,
-                              spacing: 4,
-                              children: [
-                                Icon(
-                                  Icons.calendar_month,
-                                  size: 16,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: .stretch,
+                            children: [
+                              Text(
+                                event.title,
+                                style: theme.textTheme.titleSmall?.copyWith(
                                   color: Colors.white,
                                 ),
-                                Text(
-                                  event.startsAt.toDisplayFormat(),
-                                  style: theme.textTheme.bodySmall?.copyWith(
+                                textAlign: .start,
+                              ),
+                              Row(
+                                crossAxisAlignment: .center,
+                                spacing: 4,
+                                children: [
+                                  Icon(
+                                    Icons.calendar_month,
+                                    size: 16,
                                     color: Colors.white,
                                   ),
-                                ),
-                              ],
-                            ),
-                          ],
+                                  Text(
+                                    event.startsAt.toDisplayFormat(),
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
                         Text(
                           isFree ? intl.free : "${event.price} DH",

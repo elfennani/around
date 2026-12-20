@@ -2,6 +2,9 @@
 
 A cross-platform Flutter mobile application for discovering, bookmarking, booking, and publishing local events across Morocco. Built with **Flutter**, **Riverpod**, **GoRouter**, **Supabase**, and **Google Maps**.
 
+
+![wakatime](https://wakapi.dev/api/badge/elfennani/interval:any/project:around)
+
 ---
 
 ## Features
